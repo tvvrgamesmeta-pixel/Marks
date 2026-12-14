@@ -12,6 +12,7 @@ on:
       - manifest.webmanifest
       - sw.js
       - package.json
+      - scripts/**
       - capacitor.config.json
       - .github/workflows/unsigned-ipa.yml
 
@@ -68,6 +69,9 @@ jobs:
           test -d ios/App/App.xcworkspace
           test -f ios/App/Podfile
 
+      - name: Read app version
+        run: echo "APP_VERSION=$(node -p 'require(\"./package.json\").version')" >> "$GITHUB_ENV"
+
       - name: Build unsigned iOS app
         run: |
           xcodebuild \
@@ -77,6 +81,9 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            MARKETING_VERSION="$APP_VERSION" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            INFOPLIST_KEY_CFBundleDisplayName=Marks \
             CODE_SIGNING_ALLOWED=NO \
             build
 
