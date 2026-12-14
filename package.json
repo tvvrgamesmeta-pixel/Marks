@@ -42,8 +42,10 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    }
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Marks-${version}-Setup.${ext}"
+    },
+    "artifactName": "Marks-${version}.${ext}"
   },
   "author": "Marks"
 }
