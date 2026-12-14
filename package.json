@@ -1,6 +1,6 @@
 {
   "name": "marks-game",
-  "version": "1.0.5.1",
+  "version": "1.0.5",
   "private": true,
   "description": "Marks strategy board game",
   "main": "electron-main.cjs",
@@ -43,9 +43,10 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "Marks-${version}.${ext}"
+      "artifactName": "Marks-1.0.5.1.${ext}"
     },
-    "artifactName": "Marks-${version}.${ext}"
+    "artifactName": "Marks-1.0.5.1.${ext}"
   },
-  "author": "Marks"
+  "author": "Marks",
+  "marksVersion": "1.0.5.1"
 }
