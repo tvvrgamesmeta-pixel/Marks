@@ -1,6 +1,6 @@
 {
   "name": "marks-game",
-  "version": "1.0.5",
+  "version": "1.0.5.1",
   "private": true,
   "description": "Marks strategy board game",
   "main": "electron-main.cjs",
