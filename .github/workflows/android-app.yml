@@ -46,20 +46,26 @@ jobs:
           VERSION="${{ fromJSON('"' + p.version + '"') }}"
           VERSION_CODE="$(node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); console.log(a*10000+b*100+c)' "$VERSION")"
           python3 - "$VERSION" "$VERSION_CODE" <<'PY'
-          import pathlib,re,sys
+          import pathlib,sys
           path=pathlib.Path("android/app/build.gradle")
           if not path.exists():
               path=pathlib.Path("android/app/build.gradle.kts")
-          text=path.read_text()
-          version_name=sys.argv[1]
-          version_code=sys.argv[2]
-          text=re.sub(r'versionCode\\s+\\d+',f'versionCode {version_code}',text)
-          text=re.sub(r'versionName\\s+["\\'][^"\\']+["\\']',f'versionName "{version_name}"',text)
-          path.write_text(text)
-          if f'versionName "{version_name}"' not in text:
-              raise SystemExit("Could not set Android versionName")
-          PY
-      - name: Build APK
+          lines=path.read_text().splitlines()
+          found_name=found_code=False
+          for i,line in enumerate(lines):
+              stripped=line.strip()
+              if stripped.startswith("versionCode "):
+                  indent=line[:len(line)-len(line.lstrip())]
+                  lines[i]=indent+"versionCode "+sys.argv[2]
+                  found_code=True
+              elif stripped.startswith("versionName "):
+                  indent=line[:len(line)-len(line.lstrip())]
+                  lines[i]=indent+'versionName "'+sys.argv[1]+'"'
+                  found_name=True
+          if not found_name or not found_code:
+              raise SystemExit("Could not locate Android versionCode/versionName")
+          path.write_text("\\n".join(lines)+"\\n")
+          PY      - name: Build APK
         run: |
           cd android
           chmod +x gradlew
