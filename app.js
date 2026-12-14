@@ -78,6 +78,7 @@ async function restoreActiveGame(){
   const {data,error}=await sb.rpc("process_marks_disconnect",{p_match_id:S.matchId,p_action:awayFor>DISCONNECT_GRACE_MS?"forfeit":"resume"});
   if(error){toast("Could not restore online match: "+error.message);return;}
   if(data?.status==="finished"){applyMatch(data);S.over=true;status();localStorage.removeItem(ACTIVE_GAME_KEY);toast("Match resigned after the 10-second grace period.");return;}
+  S.backgroundAt=null;
   const {data:row,error:readError}=await sb.from("marks_matches").select("*").eq("id",S.matchId).single();
   if(readError){toast(readError.message);return;}
   show("game");if(row)applyMatch(row);listen();startDisconnectChecks();
