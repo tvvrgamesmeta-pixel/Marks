@@ -3,6 +3,7 @@ name: Build Windows app
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'app.js'
       - 'index.html'
@@ -20,11 +21,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - name: Build versioned Windows installer
+      - name: Install dependencies
+        run: npm install
+      - name: Build Windows installer
         run: npm run desktop:dist
+      - name: Verify installer
+        shell: pwsh
+        run: |
+          if (!(Test-Path "dist/Marks-1.0.5.exe")) {
+            Get-ChildItem dist -Recurse
+            throw "Expected dist/Marks-1.0.5.exe was not produced"
+          }
       - uses: actions/upload-artifact@v4
         with:
-          name: Marks-${{ fromJSON('"' + p.version + '"') }}-Windows
-          path: dist/Marks-${{ fromJSON('"' + p.version + '"') }}-Setup.exe
+          name: Marks-1.0.5-Windows
+          path: dist/Marks-1.0.5.exe
           if-no-files-found: error
