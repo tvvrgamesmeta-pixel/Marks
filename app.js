@@ -74,7 +74,8 @@ async function restoreActiveGame(){
  Object.assign(S,{board:saved.board,boardSize:saved.boardSize||9,selected:saved.selected||null,legal:saved.legal||[],turn:saved.turn||"red",mode:saved.mode||"bot",level:saved.level||1,matchId:saved.matchId||null,color:saved.color||"red",moves:saved.moves||[],over:false,winReason:saved.winReason||null,didWin:false,onlineXpAwarded:!!saved.onlineXpAwarded,backgroundAt:saved.backgroundAt||null});
  if(S.mode==="online"){
   if(!S.user||!S.matchId)return;
-  const {data,error}=await sb.rpc("process_marks_disconnect",{p_match_id:S.matchId,p_action:"resume"});
+  const awayFor=S.backgroundAt?Date.now()-S.backgroundAt:0;
+  const {data,error}=await sb.rpc("process_marks_disconnect",{p_match_id:S.matchId,p_action:awayFor>DISCONNECT_GRACE_MS?"forfeit":"resume"});
   if(error){toast("Could not restore online match: "+error.message);return;}
   if(data?.status==="finished"){applyMatch(data);S.over=true;status();localStorage.removeItem(ACTIVE_GAME_KEY);toast("Match resigned after the 10-second grace period.");return;}
   const {data:row,error:readError}=await sb.from("marks_matches").select("*").eq("id",S.matchId).single();
@@ -97,7 +98,7 @@ async function handleAppReturn(){
  const awayAt=S.backgroundAt||saved.backgroundAt;if(!awayAt)return;
  const awayFor=Date.now()-awayAt;
  if(S.mode==="online"&&S.matchId&&S.user&&sb){
-  const {data,error}=await sb.rpc("process_marks_disconnect",{p_match_id:S.matchId,p_action:"resume"});
+  const {data,error}=await sb.rpc("process_marks_disconnect",{p_match_id:S.matchId,p_action:awayFor>DISCONNECT_GRACE_MS?"forfeit":"resume"});
   if(error){toast("Could not resume match: "+error.message);return;}
   if(data?.status==="finished"){applyMatch(data);S.over=true;S.backgroundAt=null;status();localStorage.removeItem(ACTIVE_GAME_KEY);toast("Match resigned after the 10-second grace period.");return;}
   S.backgroundAt=null;saveActiveGame();return;
