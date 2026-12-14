@@ -39,3 +39,7 @@ button,a,select{touch-action:manipulation}
 @keyframes rise-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:600px){.board-wrap{margin-left:12px;margin-right:4px;padding-left:14px}.board{border-width:3px}.cell.capture:after{inset:2px;border-width:2px}.game-layout{gap:16px}}
+
+/* Slide each moved mark from its previous square into its destination. */
+.piece-arrive{animation:piece-slide .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes piece-slide{from{opacity:.75;transform:translate(var(--move-x,0),var(--move-y,0)) scale(.82)}to{opacity:1;transform:translate(0,0) scale(1)}}
