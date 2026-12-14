@@ -58,7 +58,7 @@ function listen(){
 }
 function applyMatch(row){
  if(!row)return;
- if(row.status==="finished"&&row.state?.board?.length){S.boardSize=row.state.board.length;S.board=row.state.board;S.turn=row.state.turn;S.moves=row.state.moves||[];S.over=true;S.winReason=row.state?.win_reason||"Disconnect";S.didWin=row.winner_id===S.user?.id;status();return;}
+ if(row.status==="finished"&&row.state?.board?.length){S.boardSize=row.state.board.length;S.board=row.state.board;S.turn=row.state.turn;S.moves=row.state.moves||[];S.over=true;S.winReason=row.state?.win_reason||"Disconnect";S.didWin=row.winner_id===S.user?.id;if(S.didWin&&!S.onlineXpAwarded){S.onlineXpAwarded=true;S.xp+=40;save();toast("Victory! +40 XP");}status();return;}
  if(row.status==="waiting"){$("game-title").textContent="Waiting for opponent";$("opponent-name").textContent="Searching for a player…";$("status-title").textContent="Matchmaking";$("status-description").textContent="Keep this screen open. Your match starts when another player joins.";return;}
  if(row.state?.board?.length){S.boardSize=row.state.board.length;S.board=row.state.board;S.turn=row.state.turn;S.moves=row.state.moves||[];S.over=row.status==="finished";S.winReason=row.state?.win_reason||null;S.didWin=row.winner_id===S.user.id;$("game-title").textContent="Live match";$("opponent-name").textContent="Online opponent";$("opponent-rank").textContent="Marks player";if(S.over){$("status-description").textContent=(row.winner_id===S.user.id?"You won by ":"Match ended by ")+(S.winReason||"a winning condition")+".";if(row.winner_id===S.user.id&&!S.onlineXpAwarded){S.onlineXpAwarded=true;S.xp+=40;save();toast("Victory! +40 XP");}}status();}
 }
