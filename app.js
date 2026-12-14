@@ -1,5 +1,5 @@
-const SUPABASE_URL="https://YOUR_PROJECT.supabase.co",SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY";
-const ready=SUPABASE_URL.includes(".supabase.co")&&!SUPABASE_URL.includes("YOUR_")&&!SUPABASE_ANON_KEY.includes("YOUR_");
+const SUPABASE_URL="https://ryclinqjfjtrxgmdrpxs.supabase.co",SUPABASE_ANON_KEY="sb_publishable_SPNzx-S3-_iwW-YlHSHf2w_yQllr64R";
+const ready=true;
 const sb=ready&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const $=id=>document.getElementById(id),symbols={crown:"crown",strider:"strider",weaver:"weaver",spark:"spark"},ranks=[["Starter",0],["Challenger",100],["Expert",500],["Master",1500],["Godmaster",5000]];
 const S={board:[],selected:null,legal:[],turn:"red",mode:"bot",level:1,matchId:null,color:"red",moves:[],over:false,xp:0,user:null,channel:null,auth:"signin"};
