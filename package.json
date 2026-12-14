@@ -9,7 +9,7 @@
     "android:sync": "cap sync android",
     "android:add": "cap add android",
     "desktop": "electron .",
-    "desktop:dist": "electron-builder --win nsis",
+    "desktop:dist": "electron-builder --win nsis --publish never",
     "icons:generate": "node scripts/generate-ios-icon.mjs"
   },
   "dependencies": {
@@ -36,11 +36,14 @@
       "electron-main.cjs"
     ],
     "win": {
-      "target": ["nsis"]
+      "target": [
+        "nsis"
+      ]
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     }
-  }
+  },
+  "author": "Marks"
 }
