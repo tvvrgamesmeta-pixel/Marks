@@ -1,7 +1,7 @@
-const APP_VERSION="1.0.4",ACTIVE_GAME_KEY="marks-active-game",DISCONNECT_GRACE_MS=10000;
+const APP_VERSION="1.0.5.1",ACTIVE_GAME_KEY="marks-active-game",DISCONNECT_GRACE_MS=10000;
 const SUPABASE_URL="https://ryclinqjfjtrxgmdrpxs.supabase.co",SUPABASE_ANON_KEY="sb_publishable_SPNzx-S3-_iwW-YlHSHf2w_yQllr64R";
 const ready=true;
-const sb=ready&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const sb=ready&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{global:{headers:{"x-marks-version":APP_VERSION}}}):null;
 const $=id=>document.getElementById(id),symbols={crown:"crown",strider:"strider",weaver:"weaver",spark:"spark",guardian:"guardian",bulwark:"bulwark"},ranks=[["Starter",0],["Challenger",100],["Expert",500],["Master",1500],["Godmaster",5000]];
 const S={board:[],selected:null,legal:[],turn:"red",mode:"bot",level:1,matchId:null,color:"red",moves:[],over:false,winReason:null,didWin:false,xp:0,user:null,channel:null,auth:"signin",username:"",boardTheme:"classic",lastMove:null,backgroundAt:null,clock:{red:600000,blue:600000,lastTick:Date.now()}};
 const other=c=>c==="red"?"blue":"red",inside=(r,c)=>r>=0&&r<S.boardSize&&c>=0&&c<S.boardSize;
