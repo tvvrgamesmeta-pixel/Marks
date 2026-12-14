@@ -43,7 +43,7 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "Marks-${version}-Setup.${ext}"
+      "artifactName": "Marks-${version}.${ext}"
     },
     "artifactName": "Marks-${version}.${ext}"
   },
