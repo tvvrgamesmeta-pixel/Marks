@@ -8,7 +8,7 @@
     <a href="https://github.com/tvvrgamesmeta-pixel/Marks/releases">All releases</a>
   </p>
   <p>Website · iOS · Android · Windows · Online multiplayer · Bot matches</p>
-  <p><strong>Current release: 1.0.4</strong></p>
+  <p><strong>Current release: 1.0.5</strong></p>
 </div>
 
 ---
@@ -19,18 +19,16 @@ Marks is an original turn-based strategy game inspired by the tactical depth of 
 
 Play against bots with different difficulty levels, or challenge another player online. Earn XP, progress through Levels, and work toward the highest rank: **Godmaster**.
 
-## What's new in 1.0.4
+## What's new in 1.0.5
 
-Version 1.0.4 adds training and match-study features, audio feedback, and a remotely controlled release gate.
+- **Public Christmas theme** — enable the seasonal theme from regular Settings.
+- **Christmas piece palettes** — choose Evergreen, Cranberry, Winter, or Gold.
+- **Piece skins** — choose from Classic, Candy, Ice, Gold, Pine, Obsidian, and Cranberry.
+- **Password recovery improvements** — updated account recovery flow with secure recovery links. Keep recovery links private; anyone who has one may be able to use it to access the account.
+- **Version compatibility** — online match actions enforce a minimum supported client version to help prevent outdated clients from joining.
+- **Release updates** — updated version information and platform download builds.
 
-- **Marks Academy** — access coaching, tactical training, and completed bot-match reviews.
-- **Position coaching** — get guidance about captures, Crown safety, and possible victory plans.
-- **Tactical puzzle** — practice spotting a Bulwark capture.
-- **Bot match reviews** — review completed local bot games with Marks move labels: Masterstroke, Strong Mark, and Steady Move. These labels are lightweight annotations, not a full engine evaluation.
-- **Crown's Escape** — in bot matches, a threatened Crown must move when it has a legal escape. The bot also prioritizes escaping a threatened Crown. This rule is currently enforced for local bot matches, not online multiplayer.
-- **Sound effects** — optional board audio with a setting to turn it on or off.
-- **Bot clocks** — bot matches include a 10-minute clock for each side.
-- **Release gate** — version 1.0.4 can check a Supabase setting for a required minimum version. The gate is controlled by the project owner and is not a substitute for updating older app builds that do not contain the checker.
+Beta-only features remain restricted to authorized testers. The Christmas theme and seasonal piece options are public.
 
 ## Play Marks
 
@@ -40,17 +38,17 @@ Play the official hosted version:
 
 Open the website in a modern browser. It is designed to work on desktop and mobile.
 
-## Downloads
+## Downloads — 1.0.5
 
-Find available builds and release notes on the **[GitHub Releases page](https://github.com/tvvrgamesmeta-pixel/Marks/releases)**.
+Download the platform build directly:
 
-Available app targets include:
-
-- **Windows** — installer (.exe)
-- **Android** — APK
-- **iOS** — unsigned IPA
+- **Windows (.exe):** [Marks-1.0.5.exe](https://github.com/tvvrgamesmeta-pixel/Marks/releases/download/1.0.5/Marks-1.0.5.exe)
+- **Android (.apk):** [Marks-1.0.5.apk](https://github.com/tvvrgamesmeta-pixel/Marks/releases/download/1.0.5/Marks-1.0.5.apk)
+- **iOS (.ipa):** [Marks-1.0.5.ipa](https://github.com/tvvrgamesmeta-pixel/Marks/releases/download/1.0.5/Marks-1.0.5.ipa)
 
 The iOS IPA is unsigned. Installing it requires signing it with a certificate and provisioning profile you are authorized to use.
+
+You can also find release notes and older builds on the **[GitHub Releases page](https://github.com/tvvrgamesmeta-pixel/Marks/releases)**.
 
 ## Rules and privacy
 
@@ -98,6 +96,8 @@ Marks has six victory conditions:
 - Progression uses **XP** and **Levels**.
 - The highest rank is **Godmaster**.
 - Active matches support a short reconnect grace period.
+- Match reviews and Marks Academy provide ways to study completed games and practice tactics.
+- Bot matches include match clocks.
 
 ## Project structure
 
@@ -116,13 +116,13 @@ Never expose a Supabase service-role key or other secret key in browser code.
 
 ### Release gate
 
-The 1.0.4 client checks the Supabase release gate at startup and periodically while open. The current minimum version is **1.0.4**. When enforcement is enabled, clients that include the checker and report a lower version are shown the configured update message.
+The 1.0.5 client checks the Supabase release gate at startup and periodically while open. The current minimum supported version is **1.0.5**. When enforcement is enabled, online match actions from older clients that include the version checker are rejected.
 
-**Important:** older builds that were released before the checker was added (including 1.0.2) cannot receive this check retroactively. They must be updated manually. The gate setting is controlled by the project owner through the Supabase SQL Editor; public clients can only read it.
+**Important:** older builds released before the checker was added cannot receive this check retroactively. They must be updated manually. The gate setting is controlled by the project owner through the Supabase SQL Editor; public clients can only read it.
 
 ## Version
 
-The current app version is **1.0.4**.
+The current app version is **1.0.5**.
 
 ## License and terms of use
 
