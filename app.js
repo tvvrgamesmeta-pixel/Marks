@@ -57,13 +57,13 @@ function saveOnlineReview(row){
 function finish(winner,reason){S.winReason=reason||S.winReason;S.didWin=winner===S.color;if(S.mode==="bot"&&!S.reviewSaved){saveMarksReview({result:S.didWin?"Victory":"Defeat",level:S.level,reason:S.winReason||reason,moves:S.moves.slice(),date:new Date().toISOString()});S.reviewSaved=true;marksAudio(S.didWin?"win":"loss");}$("status-description").textContent=(winner===S.color?"You won by ":"You lost by ")+(S.winReason||"a winning condition")+".";if(winner===S.color){const gain=25+S.level*3;S.xp+=gain;save();toast("Victory! +"+gain+" XP");}else toast("Match complete. Keep practicing.");}
 function botMove(){if(S.over||S.turn!=="blue")return;let moves=allMoves(S.board,"blue");const ca=crownAt(S.board,"blue");if(ca&&allMoves(S.board,"red").some(m=>m.to[0]===ca[0]&&m.to[1]===ca[1])){const cm=legal(S.board,ca[0],ca[1]);if(cm.length)moves=moves.filter(m=>m.from[0]===ca[0]&&m.from[1]===ca[1]);}if(!moves.length){S.over=true;status();return;}const level=thisLevel(S.level),mistakeChance=Math.max(.03,.48-(level-1)*.05);if(Math.random()<mistakeChance){const random=moves[Math.floor(Math.random()*moves.length)];move(random.from,random.to,false,isPromotionMove(S.board[random.from[0]][random.from[1]],random.to)?"strider":null);return;}const noise=(11-level)*4.5;let best=moves[0],high=-1e9;for(const m of moves){const botPiece=S.board[m.from[0]][m.from[1]],botPromotion=isPromotionMove(botPiece,m.to)?"strider":null;const q=playOn(S.board,m.from,m.to,botPromotion);let score=q.captured?({crown:10000,guardian:8,bulwark:3,strider:6,weaver:5,spark:4}[q.captured.type]):0;score+=(m.to[0]-m.from[0])*.18;score+=(Math.random()-.5)*noise;if(level>=9&&!q.captured){const replies=allMoves(q.board,"red");let danger=0;for(const a of replies){const z=playOn(q.board,a.from,a.to);if(z.captured?.type==="crown")danger+=35;else if(z.captured)danger+=4;}score-=danger/Math.max(1,replies.length);}if(score>high){high=score;best=m;}}move(best.from,best.to,false,isPromotionMove(S.board[best.from[0]][best.from[1]],best.to)?"strider":null);}
 function thisLevel(n){return Number(n);}
-function show(view){["home-view","game-view","learn-view","academy-view","profile-view","settings-view"].forEach(id=>$(id)?.classList.toggle("hidden",id!==({play:"home-view",game:"game-view",learn:"learn-view",academy:"academy-view",profile:"profile-view",settings:"settings-view"}[view])));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));}
+function show(view){["home-view","game-view","learn-view","academy-view","profile-view","settings-view","beta-view","admin-view"].forEach(id=>$(id)?.classList.toggle("hidden",id!==({play:"home-view",game:"game-view",learn:"learn-view",academy:"academy-view",profile:"profile-view",settings:"settings-view",beta:"beta-view",admin:"admin-view"}[view])));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));}
 function startBot(level){S.puzzleActive=false;S.backgroundAt=null;S.boardSize=9;S.board=initial();S.winReason=null;S.didWin=false;S.selected=null;S.legal=[];S.turn="red";S.color="red";S.mode="bot";S.level=Number(level);S.moves=[];S.over=false;S.winReason=null;S.didWin=false;S.matchId=null;S.clock={red:600000,blue:600000,lastTick:Date.now()};S.reviewSaved=false;$("game-mode-label").textContent="BOT MATCH";$("game-title").textContent="Level "+level+" challenge";$("opponent-name").textContent="Level "+level+" Bot";$("opponent-rank").textContent=level==10?"Godmaster":level>=8?"Master rival":level>=5?"Expert rival":"Practice rival";show("game");status();}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2500);}
 function rank(xp){return ranks.slice().reverse().find(x=>xp>=x[1])||ranks[0];}
 function save(){try{localStorage.setItem("marks-xp",String(S.xp));}catch{}profile();}
 function profile(){const r=rank(S.xp),next=ranks.find(x=>x[1]>S.xp);$("profile-name").textContent=S.username||S.user?.user_metadata?.display_name||S.user?.email?.split("@")[0]||"Guest player";$("profile-rank").textContent=r[0]+" · Level "+(Math.floor(S.xp/100)+1);$("profile-xp").textContent=S.xp;$("player-xp").textContent=S.xp+" XP · "+r[0];if($("player-display-name"))$("player-display-name").textContent=S.username||S.user?.user_metadata?.display_name||"You";$("xp-progress").style.width=next?((S.xp-r[1])/(next[1]-r[1])*100)+"%":"100%";$("xp-next").textContent=next?(next[1]-S.xp)+" XP until "+next[0]+".":"You reached Godmaster.";}
-function account(){ $("account-label").textContent=S.username||S.user?.user_metadata?.display_name||S.user?.email?.split("@")[0]||"Guest";$("auth-open").textContent=S.user?"Sign out":"Sign in";profile();}
+function account(){ refreshMarksPanels(); $("account-label").textContent=S.username||S.user?.user_metadata?.display_name||S.user?.email?.split("@")[0]||"Guest";$("auth-open").textContent=S.user?"Sign out":"Sign in";profile();}
 async function authSubmit(){if(!sb){$("auth-message").textContent="Add your Supabase URL and anon key in app.js first.";return;}const email=$("auth-email").value,password=$("auth-password").value;const res=S.auth==="signup"?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});if(res.error){$("auth-message").textContent=res.error.message;return;}if(S.auth==="signup"&&!res.data.session){$("auth-message").textContent="Check your email to confirm your account.";return;}S.user=res.data.user;$("auth-dialog").close();account();toast("Signed in.");}
 async function online(){
  if(!sb){toast("Add Supabase project URL and anon key in app.js.");return;}
@@ -87,7 +87,8 @@ function applyMatch(row){
  if(row.status==="waiting"){$("game-title").textContent="Waiting for opponent";$("opponent-name").textContent="Searching for a player…";$("status-title").textContent="Matchmaking";$("status-description").textContent="Keep this screen open. Your match starts when another player joins.";return;}
  if(row.state?.board?.length){const remoteMoves=row.state.moves||[];const latestMove=remoteMoves[remoteMoves.length-1];if(latestMove&&latestMove!==S.moves[S.moves.length-1]){const coords=latestMove.match(/([A-I])([1-9]) → ([A-I])([1-9])/);if(coords){S.lastMoveFrom=[9-Number(coords[2]),coords[1].charCodeAt(0)-65];S.lastMove=[9-Number(coords[4]),coords[3].charCodeAt(0)-65];}}S.boardSize=row.state.board.length;S.board=row.state.board;S.turn=row.state.turn;S.moves=remoteMoves;S.over=row.status==="finished";S.winReason=row.state?.win_reason||null;S.didWin=row.winner_id===S.user.id;$("game-title").textContent="Live match";$("opponent-name").textContent="Online opponent";$("opponent-rank").textContent="Marks player";if(S.over){$("status-description").textContent=(row.winner_id===S.user.id?"You won by ":"Match ended by ")+(S.winReason||"a winning condition")+".";if(row.winner_id===S.user.id&&!S.onlineXpAwarded){S.onlineXpAwarded=true;S.xp+=40;save();toast("Victory! +40 XP");}saveOnlineReview(row);}status();}
 }
-function init(){S.boardSize=9;setInterval(tickClock,200);const versionLabel=$("app-version");if(versionLabel)versionLabel.textContent=APP_VERSION;document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});let lastTouchEnd=0;document.addEventListener("touchend",e=>{const now=Date.now();if(now-lastTouchEnd<=320)e.preventDefault();lastTouchEnd=now;},{passive:false});try{S.xp=Number(localStorage.getItem("marks-xp")||0);S.username=localStorage.getItem("marks-username")||"";S.boardTheme=localStorage.getItem("marks-board-theme")||"classic";}catch{}const christmasToggle=$("christmas-theme-toggle");if(christmasToggle)christmasToggle.checked=localStorage.getItem("marks-christmas-theme")==="on";applyTheme();$("username-setting").value=S.username;$("board-theme").value=S.boardTheme;profile();const mini=$("mini-board"),demo=initial();for(let r=0;r<9;r++)for(let c=0;c<9;c++){const el=document.createElement("div");el.className="mini-cell "+((r+c)%2?"dark":"light");if(demo[r][c]){const im=document.createElement("img");im.src="./assets/pieces/"+demo[r][c].color+"/"+symbols[demo[r][c].type]+".svg";im.alt=demo[r][c].type;im.className="mini-piece "+(demo[r][c].color==="red"?"red-piece":"blue-piece");el.append(im);}mini.append(el);}document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));$("play-bot").onclick=()=>$("bot-dialog").showModal();$("learn-play").onclick=()=>$("bot-dialog").showModal();$("start-bot").onclick=e=>{e.preventDefault();$("bot-dialog").close();startBot($("bot-level").value);};$("confirm-promotion").onclick=()=>{if(!pendingPromotion)return;const choice=$("promotion-type").value,pending=pendingPromotion;pendingPromotion=null;$("promotion-dialog").close();move(pending.from,pending.to,pending.online,choice);};$("promotion-dialog").addEventListener("cancel",()=>{pendingPromotion=null;});$("play-online").onclick=online;$("back-home").onclick=()=>show("play");$("resign-match").onclick=()=>{if(confirm("Resign this match?")){S.over=true;status();toast("You resigned.");}};$("auth-open").onclick=async()=>{if(S.user){await sb?.auth.signOut();S.user=null;if(S.channel){sb?.removeChannel(S.channel);S.channel=null;}account();}else $("auth-dialog").showModal();};$("auth-form").onsubmit=e=>{e.preventDefault();authSubmit();};$("auth-toggle").onclick=()=>{S.auth=S.auth==="signin"?"signup":"signin";$("auth-title").textContent=S.auth==="signup"?"Create your account.":"Welcome back.";$("auth-submit").textContent=S.auth==="signup"?"Sign up":"Sign in";$("auth-toggle").textContent=S.auth==="signup"?"Already have an account? Sign in":"Need an account? Sign up";};$("save-settings").onclick=()=>{S.username=$("username-setting").value.trim().slice(0,20);S.boardTheme=$("board-theme").value;try{localStorage.setItem("marks-username",S.username);localStorage.setItem("marks-board-theme",S.boardTheme);localStorage.setItem("marks-christmas-theme",$("christmas-theme-toggle")?.checked?"on":"off");}catch{}applyTheme();account();$("settings-message").textContent="Saved. Your display name, board style, and seasonal theme are active.";toast("Settings saved.");};$("board-theme").onchange=()=>{S.boardTheme=$("board-theme").value;applyTheme();};$("christmas-theme-toggle")?.addEventListener("change",()=>{applyTheme();$("settings-message").textContent="Christmas theme preview updated. Save settings to keep it.";});if(sb)sb.auth.getSession().then(async({data})=>{S.user=data.session?.user||null;account();await restoreActiveGame();});else {account();restoreActiveGame();}document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")markAppAway();else handleAppReturn();});window.addEventListener("pagehide",markAppAway);window.addEventListener("pageshow",handleAppReturn);if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+function init(){
+ initBetaPanel();initAdminPanel();S.boardSize=9;setInterval(tickClock,200);const versionLabel=$("app-version");if(versionLabel)versionLabel.textContent=APP_VERSION;document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});let lastTouchEnd=0;document.addEventListener("touchend",e=>{const now=Date.now();if(now-lastTouchEnd<=320)e.preventDefault();lastTouchEnd=now;},{passive:false});try{S.xp=Number(localStorage.getItem("marks-xp")||0);S.username=localStorage.getItem("marks-username")||"";S.boardTheme=localStorage.getItem("marks-board-theme")||"classic";}catch{}const christmasToggle=$("christmas-theme-toggle");if(christmasToggle)christmasToggle.checked=localStorage.getItem("marks-christmas-theme")==="on";applyTheme();$("username-setting").value=S.username;$("board-theme").value=S.boardTheme;profile();const mini=$("mini-board"),demo=initial();for(let r=0;r<9;r++)for(let c=0;c<9;c++){const el=document.createElement("div");el.className="mini-cell "+((r+c)%2?"dark":"light");if(demo[r][c]){const im=document.createElement("img");im.src="./assets/pieces/"+demo[r][c].color+"/"+symbols[demo[r][c].type]+".svg";im.alt=demo[r][c].type;im.className="mini-piece "+(demo[r][c].color==="red"?"red-piece":"blue-piece");el.append(im);}mini.append(el);}document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));$("play-bot").onclick=()=>$("bot-dialog").showModal();$("learn-play").onclick=()=>$("bot-dialog").showModal();$("start-bot").onclick=e=>{e.preventDefault();$("bot-dialog").close();startBot($("bot-level").value);};$("confirm-promotion").onclick=()=>{if(!pendingPromotion)return;const choice=$("promotion-type").value,pending=pendingPromotion;pendingPromotion=null;$("promotion-dialog").close();move(pending.from,pending.to,pending.online,choice);};$("promotion-dialog").addEventListener("cancel",()=>{pendingPromotion=null;});$("play-online").onclick=online;$("back-home").onclick=()=>show("play");$("resign-match").onclick=()=>{if(confirm("Resign this match?")){S.over=true;status();toast("You resigned.");}};$("auth-open").onclick=async()=>{if(S.user){await sb?.auth.signOut();S.user=null;if(S.channel){sb?.removeChannel(S.channel);S.channel=null;}account();}else $("auth-dialog").showModal();};$("auth-form").onsubmit=e=>{e.preventDefault();authSubmit();};$("auth-toggle").onclick=()=>{S.auth=S.auth==="signin"?"signup":"signin";$("auth-title").textContent=S.auth==="signup"?"Create your account.":"Welcome back.";$("auth-submit").textContent=S.auth==="signup"?"Sign up":"Sign in";$("auth-toggle").textContent=S.auth==="signup"?"Already have an account? Sign in":"Need an account? Sign up";};$("save-settings").onclick=()=>{S.username=$("username-setting").value.trim().slice(0,20);S.boardTheme=$("board-theme").value;try{localStorage.setItem("marks-username",S.username);localStorage.setItem("marks-board-theme",S.boardTheme);localStorage.setItem("marks-christmas-theme",$("christmas-theme-toggle")?.checked?"on":"off");}catch{}applyTheme();account();$("settings-message").textContent="Saved. Your display name, board style, and seasonal theme are active.";toast("Settings saved.");};$("board-theme").onchange=()=>{S.boardTheme=$("board-theme").value;applyTheme();};$("christmas-theme-toggle")?.addEventListener("change",()=>{applyTheme();$("settings-message").textContent="Christmas theme preview updated. Save settings to keep it.";});if(sb)sb.auth.getSession().then(async({data})=>{S.user=data.session?.user||null;account();await refreshMarksPanels();await restoreActiveGame();});else {account();restoreActiveGame();}document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")markAppAway();else handleAppReturn();});window.addEventListener("pagehide",markAppAway);window.addEventListener("pageshow",handleAppReturn);if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 
 function saveActiveGame(){
  if(!S.board?.length)return;
@@ -144,7 +145,7 @@ async function checkDisconnectDeadline(){
  if(data?.status==="finished"){applyMatch(data);S.over=true;S.backgroundAt=null;status();localStorage.removeItem(ACTIVE_GAME_KEY);toast("Opponent resigned after the 10-second grace period.");}
 }
 
-function applyTheme(){const themes={classic:["#dce5d4","#788e7b"],ocean:["#d9e9ed","#547f91"],violet:["#e4dff0","#81739c"],slate:["#d6dbe0","#727d8b"],sand:["#eee1c7","#b59b72"],christmas:["#f2e1c9","#276447"]};const seasonal=$("christmas-theme-toggle")?$("christmas-theme-toggle").checked:localStorage.getItem("marks-christmas-theme")==="on";const t=seasonal?themes.christmas:(themes[S.boardTheme]||themes.classic);document.documentElement.style.setProperty("--tile1",t[0]);document.documentElement.style.setProperty("--tile2",t[1]);document.body.dataset.boardTheme=S.boardTheme;document.body.dataset.christmas=seasonal?"on":"off";const preview=$("theme-preview");if(preview)preview.style.setProperty("--preview-a",t[0]),preview.style.setProperty("--preview-b",t[1]);const toggle=$("christmas-theme-toggle");if(toggle)toggle.checked=seasonal;}
+function applyTheme(){const themes={classic:["#dce5d4","#788e7b"],ocean:["#d9e9ed","#547f91"],violet:["#e4dff0","#81739c"],slate:["#d6dbe0","#727d8b"],sand:["#eee1c7","#b59b72"],christmas:["#f2e1c9","#276447"]};const seasonal=$("christmas-theme-toggle")?$("christmas-theme-toggle").checked:localStorage.getItem("marks-christmas-theme")==="on";const variant=localStorage.getItem("marks-xmas-variant")||"evergreen";const xmas={evergreen:["#f2e1c9","#276447"],cranberry:["#f3dfd9","#8f2634"],winter:["#e7f0f5","#527d9b"],gold:["#f5e7bd","#8b6a2c"]};const t=seasonal?(xmas[variant]||themes.christmas):(themes[S.boardTheme]||themes.classic);document.documentElement.style.setProperty("--tile1",t[0]);document.documentElement.style.setProperty("--tile2",t[1]);document.body.dataset.boardTheme=S.boardTheme;document.body.dataset.christmas=seasonal?"on":"off";const preview=$("theme-preview");if(preview)preview.style.setProperty("--preview-a",t[0]),preview.style.setProperty("--preview-b",t[1]);const toggle=$("christmas-theme-toggle");if(toggle)toggle.checked=seasonal;applyBetaPieceSkin();}
 
 function marksCoachAdvice(){if(!S.board?.length)return "Start a match to receive advice.";const crown=crownAt(S.board,S.turn);if(crown&&allMoves(S.board,other(S.turn)).some(m=>m.to[0]===crown[0]&&m.to[1]===crown[1]))return "Crown's Escape: your Crown is threatened. Move it if it has a legal square.";const moves=allMoves(S.board,S.turn),captures=moves.filter(m=>S.board[m.to[0]][m.to[1]]);if(captures.length)return "Coach: you have "+captures.length+" capture option(s). Check whether each capture advances one of your victory conditions.";return "Coach: improve your piece activity and keep a route open for your Bulwarks. Watch the Crown's safety.";}
 function crownAt(board,color){for(let r=0;r<board.length;r++)for(let c=0;c<board[r].length;c++)if(board[r][c]?.type==="crown"&&board[r][c]?.color===color)return [r,c];return null;}
@@ -161,6 +162,138 @@ function renderMarksReviews(){
 }
 function initAcademy(){$("puzzle-start")?.addEventListener("click",()=>{S.board=Array.from({length:9},()=>Array(9).fill(null));S.board[4][4]={type:"bulwark",color:"red"};S.board[3][5]={type:"bulwark",color:"blue"};S.boardSize=9;S.mode="puzzle";S.color="red";S.turn="red";S.over=false;S.moves=[];S.selected=null;S.legal=[];S.puzzleActive=true;show("game");$("game-mode-label").textContent="TACTICAL PUZZLE";$("game-title").textContent="Diagonal Bulwark capture";$("opponent-name").textContent="Puzzle position";$("opponent-rank").textContent="Find the capture";status();toast("Capture the blue Bulwark diagonally.");});document.querySelector('[data-view="academy"]')?.addEventListener("click",()=>show("academy"));$("open-academy")?.addEventListener("click",()=>show("academy"));$("academy-play")?.addEventListener("click",()=>{show("play");$("bot-dialog").showModal();});$("sound-toggle")?.addEventListener("change",e=>localStorage.setItem("marks-sound",e.target.checked?"on":"off"));if($("sound-toggle"))$("sound-toggle").checked=localStorage.getItem("marks-sound")!=="off";renderMarksReviews();}
 
+
+
+let marksBetaEnabled=false,marksAdminToken=null,marksAdminExpiry=0;
+const MARKS_ADMIN_CONTROLS=[["maintenance_mode","Maintenance mode","Platform"],["online_multiplayer","Online multiplayer","Platform"],["new_account_signups","New account signups","Platform"],["bot_matches","Bot matches","Gameplay"],["ranked_queue","Ranked queue","Gameplay"],["matchmaking_queue","Matchmaking queue","Gameplay"],["disconnect_forfeit","Disconnect forfeit","Gameplay"],["xp_rewards","XP rewards","Gameplay"],["daily_challenges","Daily challenges","Gameplay"],["seasonal_events","Seasonal events","Gameplay"],["beta_access","Beta access","Beta"],["beta_badge","Beta tester badge","Beta"],["beta_changelog","Beta changelog","Beta"],["beta_feedback","Beta feedback form","Beta"],["beta_feature_voting","Feature voting","Beta"],["beta_theme_lab","Experimental theme lab","Beta"],["beta_piece_skins","Experimental piece skins","Beta"],["beta_board_effects","Board effects","Beta"],["beta_snow_effects","Snow effects","Beta"],["beta_sound_pack","Seasonal sound pack","Beta"],["beta_animations","Experimental animations","Beta"],["beta_profile_frames","Profile frames","Beta"],["beta_match_reviews","Advanced match reviews","Beta"],["beta_bot_lab","Bot difficulty lab","Beta"],["beta_puzzle_editor","Puzzle editor","Beta"],["beta_position_analysis","Position analysis","Beta"],["beta_opening_book","Opening library","Beta"],["beta_rule_variants","Experimental rule variants","Beta"],["beta_spectator_mode","Spectator mode","Beta"],["beta_match_replays","Match replays","Beta"],["beta_custom_boards","Custom board creator","Beta"],["beta_custom_pieces","Custom piece creator","Beta"],["beta_colorblind_palette","Color-blind palettes","Beta"],["beta_compact_layout","Compact layout","Beta"],["beta_haptics","Haptic feedback","Beta"],["beta_stats_dashboard","Expanded statistics","Beta"],["public_profiles","Public player profiles","Community"],["friends_system","Friends system","Community"],["clubs","Clubs","Community"],["tournaments","Tournaments","Community"],["chat","In-game chat","Community"],["announcement_banner","Announcement banner","Community"],["leaderboards","Leaderboards","Community"],["account_export","Account data export","Accounts"],["account_deletion","Account deletion requests","Accounts"],["new_player_tutorial","New player tutorial","Experience"],["accessibility_options","Accessibility options","Experience"],["debug_metrics","Debug metrics","Operations"],["audit_logging","Admin audit log","Operations"],["rate_limit_guard","Rate-limit guard","Security"]];
+const MARKS_BETA_VOTES=[["theme_lab","Christmas theme lab"],["piece_skins","Piece skin lab"],["bot_lab","Bot difficulty lab"],["puzzle_editor","Puzzle editor"],["match_replays","Match replays"],["spectator_mode","Spectator mode"],["position_analysis","Position analysis"]];
+function setPanelMessage(id,message,isError=false){const el=$(id);if(el){el.textContent=message;el.classList.toggle("error",!!isError);}}
+async function refreshMarksPanels(){
+ if(!sb||!S.user){marksBetaEnabled=false;$("beta-unlock-box")?.classList.remove("hidden");$("beta-member-content")?.classList.add("hidden");return;}
+ const {data,error}=await sb.rpc("marks_beta_status");
+ if(error){setPanelMessage("beta-status-message",error.message,true);return;}
+ marksBetaEnabled=!!data?.enabled;
+ $("beta-unlock-box")?.classList.toggle("hidden",marksBetaEnabled);
+ $("beta-member-content")?.classList.toggle("hidden",!marksBetaEnabled);
+ $("beta-status-pill").textContent=marksBetaEnabled?"BETA ACCESS ACTIVE":"ACCESS NOT GRANTED";
+ $("beta-status-pill").classList.toggle("active",marksBetaEnabled);
+}
+async function unlockMarksBeta(){
+ if(!S.user){toast("Sign in before entering beta access.");$("auth-dialog").showModal();return;}
+ const key=$("beta-secret-key").value;
+ if(key.length!==20){setPanelMessage("beta-status-message","Enter the 20-character Secret key.",true);return;}
+ const {data,error}=await sb.rpc("marks_beta_unlock",{p_key:key});
+ $("beta-secret-key").value="";
+ if(error){setPanelMessage("beta-status-message",error.message,true);return;}
+ await refreshMarksPanels();setPanelMessage("beta-status-message",data?.enabled?"Beta tester access granted.":"Access could not be confirmed.");toast("Beta tester access enabled.");
+}
+function applyBetaPieceSkin(){
+ const skin=localStorage.getItem("marks-beta-piece-skin")||"classic";
+ const variant=localStorage.getItem("marks-xmas-variant")||"evergreen";
+ document.body.dataset.pieceSkin=skin;document.body.dataset.xmasVariant=variant;
+ const skinSelect=$("beta-piece-skin");if(skinSelect)skinSelect.value=skin;
+ const themeSelect=$("beta-xmas-variant");if(themeSelect)themeSelect.value=variant;
+}
+function initBetaPanel(){
+ $("beta-unlock-button")?.addEventListener("click",unlockMarksBeta);
+ $("beta-secret-key")?.addEventListener("keydown",e=>{if(e.key==="Enter")unlockMarksBeta();});
+ $("beta-piece-skin")?.addEventListener("change",e=>{localStorage.setItem("marks-beta-piece-skin",e.target.value);applyBetaPieceSkin();toast("Piece skin preview applied.");});
+ $("beta-xmas-variant")?.addEventListener("change",e=>{localStorage.setItem("marks-xmas-variant",e.target.value);applyBetaPieceSkin();applyTheme();toast("Christmas palette updated.");});
+ $("beta-feedback-submit")?.addEventListener("click",async()=>{
+  if(!marksBetaEnabled)return;
+  const category=$("beta-feedback-category").value,message=$("beta-feedback-text").value.trim();
+  const {error}=await sb.rpc("marks_beta_submit_feedback",{p_category:category,p_message:message});
+  if(error){setPanelMessage("beta-feedback-status",error.message,true);return;}
+  $("beta-feedback-text").value="";setPanelMessage("beta-feedback-status","Feedback sent to the Marks team."); 
+ });
+ $("beta-vote-list")?.addEventListener("click",async e=>{
+  const button=e.target.closest("[data-beta-vote]");if(!button||!marksBetaEnabled)return;
+  button.disabled=true;const {error}=await sb.rpc("marks_beta_vote",{p_feature_key:button.dataset.betaVote});
+  if(error){button.disabled=false;setPanelMessage("beta-vote-status",error.message,true);}else{button.textContent="Vote recorded";setPanelMessage("beta-vote-status","Your vote has been recorded.");}
+ });
+ applyBetaPieceSkin();
+}
+async function marksAdminRpc(action,target=null,value=null){
+ if(!marksAdminToken||Date.now()>marksAdminExpiry)throw new Error("Admin session expired. Unlock the panel again.");
+ const {data,error}=await sb.rpc("marks_admin_action",{p_token:marksAdminToken,p_action:action,p_target:target,p_value:value});
+ if(error)throw error;return data;
+}
+function renderAdminControls(items){
+ const root=$("admin-controls-list");if(!root)return;root.replaceChildren();
+ const valid=Array.isArray(items)?items:[];
+ const categories=[...new Set(valid.map(x=>x.category))];
+ for(const category of categories){
+  const group=document.createElement("section");group.className="admin-control-group";
+  const heading=document.createElement("h3");heading.textContent=category;group.append(heading);
+  valid.filter(x=>x.category===category).forEach(item=>{
+   const row=document.createElement("label");row.className="admin-control-row";
+   const copy=document.createElement("span");copy.textContent=item.label;
+   const toggle=document.createElement("input");toggle.type="checkbox";toggle.checked=!!item.enabled;toggle.dataset.control=item.key;
+   toggle.addEventListener("change",async()=>{
+    toggle.disabled=true;
+    try{await marksAdminRpc("set_control",item.key,{enabled:toggle.checked});setPanelMessage("admin-status-message",item.label+" saved.");}
+    catch(error){toggle.checked=!toggle.checked;setPanelMessage("admin-status-message",error.message,true);}
+    finally{toggle.disabled=false;}
+   });
+   row.append(copy,toggle);group.append(row);
+  });
+  root.append(group);
+ }
+ $("admin-control-count").textContent=valid.length+" / 50 controls";
+}
+async function loadMarksAdminControls(){
+ const data=await marksAdminRpc("get_controls");renderAdminControls(data);
+}
+async function adminUnlock(){
+ if(!S.user){toast("Sign in before unlocking the admin panel.");$("auth-dialog").showModal();return;}
+ const key=$("admin-secret-key").value;
+ if(key.length!==20){setPanelMessage("admin-status-message","Enter the 20-character Secret key.",true);return;}
+ const {data,error}=await sb.rpc("marks_admin_unlock",{p_key:key});
+ $("admin-secret-key").value="";
+ if(error){setPanelMessage("admin-status-message",error.message,true);return;}
+ marksAdminToken=data.token;marksAdminExpiry=Date.now()+(data.expires_in||14400)*1000;
+ $("admin-unlock-box").classList.add("hidden");$("admin-console").classList.remove("hidden");
+ setPanelMessage("admin-status-message","Admin session active for up to four hours.");
+ try{await loadMarksAdminControls();}catch(err){setPanelMessage("admin-status-message",err.message,true);}
+}
+async function adminShowList(action,title){
+ try{const data=await marksAdminRpc(action);const root=$("admin-data-output");root.replaceChildren();
+ const h=document.createElement("h3");h.textContent=title;root.append(h);
+ if(!Array.isArray(data)||!data.length){const p=document.createElement("p");p.textContent="No records.";root.append(p);return;}
+ data.forEach(item=>{const row=document.createElement("pre");row.textContent=JSON.stringify(item,null,2);root.append(row);});
+ }catch(error){setPanelMessage("admin-status-message",error.message,true);}
+}
+function initAdminPanel(){
+ $("admin-unlock-button")?.addEventListener("click",adminUnlock);
+ $("admin-secret-key")?.addEventListener("keydown",e=>{if(e.key==="Enter")adminUnlock();});
+ $("admin-refresh-controls")?.addEventListener("click",()=>loadMarksAdminControls().catch(e=>setPanelMessage("admin-status-message",e.message,true)));
+ $("admin-revoke-all-beta")?.addEventListener("click",async()=>{
+  if(!confirm("Revoke beta tester access for EVERY account? This cannot be undone."))return;
+  try{await marksAdminRpc("revoke_all_beta");marksBetaEnabled=false;await refreshMarksPanels();setPanelMessage("admin-status-message","All beta tester access has been revoked.");}
+  catch(error){setPanelMessage("admin-status-message",error.message,true);}
+ });
+ $("admin-list-beta")?.addEventListener("click",()=>adminShowList("list_beta","Active beta testers"));
+ $("admin-list-feedback")?.addEventListener("click",()=>adminShowList("list_feedback","Beta feedback"));
+ $("admin-list-votes")?.addEventListener("click",()=>adminShowList("list_votes","Feature votes"));
+ $("admin-grant-beta")?.addEventListener("click",async()=>{
+  const id=$("admin-user-id").value.trim();if(!id)return setPanelMessage("admin-status-message","Enter a Supabase user UUID.");
+  try{await marksAdminRpc("grant_beta",id);setPanelMessage("admin-status-message","Beta access granted to "+id);}
+  catch(error){setPanelMessage("admin-status-message",error.message,true);}
+ });
+ $("admin-revoke-beta")?.addEventListener("click",async()=>{
+  const id=$("admin-user-id").value.trim();if(!id)return setPanelMessage("admin-status-message","Enter a Supabase user UUID.");
+  try{await marksAdminRpc("revoke_beta",id);setPanelMessage("admin-status-message","Beta access revoked for "+id);if(S.user?.id===id)await refreshMarksPanels();}
+  catch(error){setPanelMessage("admin-status-message",error.message,true);}
+ });
+ $("admin-save-minimum")?.addEventListener("click",async()=>{
+  try{const version=$("admin-min-version").value.trim();const data=await marksAdminRpc("set_minimum_version",null,{version});setPanelMessage("admin-status-message","Minimum supported version: "+data.minimum_version);}
+  catch(error){setPanelMessage("admin-status-message",error.message,true);}
+ });
+ $("admin-signout")?.addEventListener("click",async()=>{
+  try{await marksAdminRpc("end_session");}catch{}
+  marksAdminToken=null;marksAdminExpiry=0;$("admin-console").classList.add("hidden");$("admin-unlock-box").classList.remove("hidden");$("admin-data-output").replaceChildren();setPanelMessage("admin-status-message","Admin session ended.");
+ });
+}
 
 let marksReleaseGateBlocked=false;
 function compareMarksVersions(a,b){
