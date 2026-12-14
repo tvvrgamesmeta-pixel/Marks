@@ -34,20 +34,7 @@ begin
  if clr<>(case when auth.uid()=m.white_id then 'red' else 'blue' end) then raise exception 'That mark belongs to your opponent'; end if;
  if tp<>'null'::jsonb and tp->>'color'=clr then raise exception 'Cannot capture your own mark'; end if;
 
- if tp<>'null'::jsonb and tp->>'type'<>'bulwark' then
-  select count(*) into enemy_bulwarks
-  from jsonb_array_elements(b) as br(row_value)
-  cross join lateral jsonb_array_elements(br.row_value) as sq(cell_value)
-  where sq.cell_value->>'color'=tp->>'color' and sq.cell_value->>'type'='bulwark';
-  if enemy_bulwarks>0 then raise exception 'The Bulwark line shields that side. Remove all Bulwarks first'; end if;
- end if;
- if tp<>'null'::jsonb and tp->>'type'='crown' then
-  select count(*) into enemy_guardians
-  from jsonb_array_elements(b) as br(row_value)
-  cross join lateral jsonb_array_elements(br.row_value) as sq(cell_value)
-  where sq.cell_value->>'color'=tp->>'color' and sq.cell_value->>'type'='guardian';
-  if enemy_guardians>0 then raise exception 'The Crown is protected while a Guardian remains'; end if;
- end if;
+ -- All non-Bulwark pieces may capture any opposing piece, including the Crown.
  dx:=abs(p_to_row-p_from_row); dy:=abs(p_to_col-p_from_col);
  if typ='crown' or typ='guardian' then valid_move:=greatest(dx,dy)=1;
  elsif typ='strider' and ((dx=0 and dy between 1 and 2) or (dy=0 and dx between 1 and 2)) then
