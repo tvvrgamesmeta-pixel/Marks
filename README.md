@@ -94,6 +94,10 @@ Never expose a Supabase service-role key or other secret key in browser code.
 
 The current app version is **1.0.2**.
 
-## License
+## License and terms of use
 
-See the repository's license file for the terms that apply to this project.
+Marks is distributed under the **MIT License**. Anyone who uses, copies, modifies, merges, publishes, distributes, sublicenses, or sells copies of this software must comply with the MIT License.
+
+In particular, you must include the original copyright notice and the MIT permission notice in all copies or substantial portions of the Software. Do not remove or omit these notices when redistributing the project or substantial parts of it.
+
+The MIT License also provides the Software **as is**, without warranty. Read the complete terms in the repository's [LICENSE](LICENSE) file before using or redistributing Marks.
