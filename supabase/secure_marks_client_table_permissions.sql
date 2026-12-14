@@ -11,3 +11,6 @@ revoke all on function public.submit_marks_move(uuid, integer, integer, integer,
 grant execute on function public.submit_marks_move(uuid, integer, integer, integer, integer) to authenticated;
 revoke all on function public.process_marks_disconnect(uuid, text) from public, anon;
 grant execute on function public.process_marks_disconnect(uuid, text) to authenticated;
+
+-- This helper changes RLS configuration and must never be callable by public API roles.
+revoke all on function public.rls_auto_enable() from public, anon, authenticated;
