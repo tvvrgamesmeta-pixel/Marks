@@ -3,12 +3,12 @@
 create table if not exists public.marks_release_gate (
   singleton boolean primary key default true check (singleton),
   enabled boolean not null default false,
-  minimum_version text not null default '1.0.3',
+  minimum_version text not null default '1.0.4',
   message text not null default 'Please update to the lastest version',
   updated_at timestamptz not null default now()
 );
 insert into public.marks_release_gate (singleton, enabled, minimum_version, message)
-values (true, false, '1.0.3', 'Please update to the lastest version')
+values (true, false, '1.0.4', 'Please update to the lastest version')
 on conflict (singleton) do nothing;
 alter table public.marks_release_gate enable row level security;
 revoke all on public.marks_release_gate from public, anon, authenticated;
