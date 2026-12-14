@@ -13,6 +13,11 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - name: Prepare Capacitor web assets
+        run: |
+          mkdir -p www/assets
+          cp index.html styles.css app.js manifest.webmanifest sw.js www/
+          cp assets/marks.svg www/assets/
       - run: npx cap add ios
       - run: npx cap sync ios
       - name: Build unsigned app
