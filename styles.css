@@ -125,3 +125,5 @@ main.panel-mode{display:block!important;min-height:0!important;height:auto!impor
 .friend-row strong{display:block}.friend-row small{color:var(--muted)}
 .friend-actions{display:flex;gap:8px;flex-wrap:wrap}.friend-actions button{white-space:nowrap}
 @media(max-width:560px){.friend-add-row{flex-direction:column;align-items:stretch}.friend-row{align-items:flex-start;flex-direction:column}.friend-actions{width:100%}.friend-actions button{flex:1}}
+
+.friends-panel>#friend-link-button{margin:0 0 12px;width:100%}
