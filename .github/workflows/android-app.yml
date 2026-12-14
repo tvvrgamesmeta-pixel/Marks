@@ -55,11 +55,20 @@ jobs:
           if not path.exists():
               path=pathlib.Path("android/app/build.gradle.kts")
           text=path.read_text()
-          text,n1=re.subn(r'versionCode\\s+\\d+',f'versionCode {sys.argv[2]}',text,count=1)
-          text,n2=re.subn(r'versionName\\s+["\\'][^"\\']*["\\']',f'versionName "{sys.argv[1]}"',text,count=1)
-          if not n1 or not n2:
-              raise SystemExit("Failed to update Android versionCode/versionName")
-          path.write_text(text)
+          lines=text.splitlines()
+          found_code=found_name=False
+          for i,line in enumerate(lines):
+              stripped=line.strip()
+              indent=line[:len(line)-len(line.lstrip())]
+              if stripped.startswith("versionCode "):
+                  lines[i]=indent+"versionCode "+sys.argv[2]
+                  found_code=True
+              elif stripped.startswith("versionName "):
+                  lines[i]=indent+'versionName "'+sys.argv[1]+'"'
+                  found_name=True
+          if not found_code or not found_name:
+              raise SystemExit("Failed to locate Android versionCode/versionName")
+          path.write_text("\n".join(lines)+"\n")
           PY
       - name: Build APK
         run: |
