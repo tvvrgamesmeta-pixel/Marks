@@ -1,0 +1,29 @@
+name: Build Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app.js'
+      - 'index.html'
+      - 'styles.css'
+      - 'assets/**'
+      - 'electron-main.cjs'
+      - 'package.json'
+      - '.github/workflows/windows-app.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run desktop:dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Marks-Windows-Installer
+          path: dist/*.exe
+          if-no-files-found: error
