@@ -16,6 +16,10 @@ on:
       - capacitor.config.json
       - .github/workflows/unsigned-ipa.yml
 
+concurrency:
+  group: marks-unsigned-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
