@@ -10,13 +10,13 @@ function allMoves(b,color){const a=[];for(let r=0;r<b.length;r++)for(let c=0;c<b
 function playOn(b,from,to){const n=b.map(row=>row.map(p=>p?{...p}:null)),piece=n[from[0]][from[1]],captured=n[to[0]][to[1]];n[to[0]][to[1]]=piece;n[from[0]][from[1]]=null;return {board:n,captured,piece};}
 function evaluateWin(b,color,captured){
  if(captured?.type==="crown")return "Crown Capture";
- const enemy=other(color),flat=b.flat(),enemyBulwarks=flat.filter(q=>q?.color===enemy&&q.type==="bulwark").length;
- if(enemyBulwarks===0)return "Bulwark Break";
+ const enemy=other(color),flat=b.flat(),enemyBulwarks=flat.filter(q=>q?.color===enemy&&q.type==="bulwark").length,enemyGuardians=flat.filter(q=>q?.color===enemy&&q.type==="guardian").length;
+ if(enemyBulwarks===0&&enemyGuardians===0)return "Bulwark Break";
  const corners=[[0,0],[0,8],[8,0],[8,8]];
  if(corners.every(([r,c])=>b[r][c]?.color===color))return "Corner Control";
  const edge=color==="red"?0:8;
- if(b[edge].some(q=>q?.color===color&&q.type==="bulwark"))return "Breakthrough";
- if(flat.filter(q=>q?.color===enemy).length<=10)return "Material Supremacy";
+ if(b[edge].filter(q=>q?.color===color&&q.type==="bulwark").length>=4)return "Breakthrough";
+ if(flat.filter(q=>q?.color===enemy).length<=3)return "Material Supremacy";
  const crown=(()=>{for(let r=0;r<9;r++)for(let c=0;c<9;c++)if(b[r][c]?.color===enemy&&b[r][c]?.type==="crown")return [r,c];return null;})();
  if(crown){const [r,c]=crown,adj=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([rr,cc])=>rr>=0&&rr<9&&cc>=0&&cc<9);if(adj.length===3&&adj.every(([rr,cc])=>b[rr][cc]?.color===color))return "Crown's Circle";}
  return null;
