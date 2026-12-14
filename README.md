@@ -26,6 +26,10 @@ Play the official hosted version here:
 
 Open the website in a modern browser. It is designed to work on desktop and mobile.
 
+## Desktop and Android apps
+
+Windows desktop and Android builds are available from their respective build workflows in the repository. Open the repository Actions tab, choose **Build Windows app** or **Build Android APK**, and download the artifact from a successful run. The Windows artifact is an installer; the Android artifact is a debug APK and may require an installation confirmation on the device.
+
 ## iOS app
 
 Download the official unsigned iOS app:
@@ -33,6 +37,12 @@ Download the official unsigned iOS app:
 **[Download Marks 1.0.2 IPA](https://github.com/tvvrgamesmeta-pixel/Marks/releases/download/1.0.2/Marks-unsigned.ipa)**
 
 The IPA is unsigned. To install it on an iPhone or iPad, import it into **[KSign](https://github.com/ESignLab/KSign)** and sign it using a signing certificate and provisioning profile you are authorized to use. Then install the signed app through KSign.
+
+## Rules and privacy
+
+- [Terms of Service](terms.html)
+- [Privacy Policy](privacy.html)
+- [Fair Play Rules](fair-play.html)
 
 ## How Marks works
 
@@ -83,6 +93,10 @@ Marks has six victory conditions:
 - `assets/` — App artwork, piece artwork, and other static assets.
 - `supabase/` — SQL schema, multiplayer functions, and migrations.
 - `icon.svg` — Repository and README app icon.
+
+## Security
+
+The production database limits browser-client permissions: clients can read authorized profile and match data, update only their own permitted profile fields, and submit match changes through validated server-side RPCs. The browser client does not receive a Supabase service-role key. See `supabase/secure_marks_client_table_permissions.sql` for the permission hardening migration.
 
 ## Supabase configuration
 
