@@ -199,14 +199,17 @@ function initBetaPanel(){
   $("beta-christmas-toggle")?.addEventListener("change",e=>{localStorage.setItem("marks-beta-christmas-theme",e.target.checked?"on":"off");applyTheme();toast(e.target.checked?"Christmas beta theme enabled.":"Christmas beta theme disabled.");});
  $("beta-xmas-variant")?.addEventListener("change",e=>{localStorage.setItem("marks-xmas-variant",e.target.value);applyBetaPieceSkin();applyTheme();toast("Christmas palette updated.");});
  $("beta-feedback-submit")?.addEventListener("click",async()=>{
-  if(!marksBetaEnabled)return;
+  if(!S.user){toast("Sign in to send feedback.");$("auth-dialog").showModal();return;}
+  if(!sb){setPanelMessage("beta-feedback-status","Feedback service is unavailable.",true);return;}
   const category=$("beta-feedback-category").value,message=$("beta-feedback-text").value.trim();
   const {error}=await sb.rpc("marks_beta_submit_feedback",{p_category:category,p_message:message});
   if(error){setPanelMessage("beta-feedback-status",error.message,true);return;}
   $("beta-feedback-text").value="";setPanelMessage("beta-feedback-status","Feedback sent to the Marks team."); 
  });
  $("beta-vote-list")?.addEventListener("click",async e=>{
-  const button=e.target.closest("[data-beta-vote]");if(!button||!marksBetaEnabled)return;
+  const button=e.target.closest("[data-beta-vote]");if(!button)return;
+  if(!S.user){toast("Sign in to vote.");$("auth-dialog").showModal();return;}
+  if(!sb){setPanelMessage("beta-vote-status","Voting service is unavailable.",true);return;}
   button.disabled=true;const {error}=await sb.rpc("marks_beta_vote",{p_feature_key:button.dataset.betaVote});
   if(error){button.disabled=false;setPanelMessage("beta-vote-status",error.message,true);}else{button.textContent="Vote recorded";setPanelMessage("beta-vote-status","Your vote has been recorded.");}
  });
