@@ -109,3 +109,5 @@ body[data-christmas="on"][data-piece-skin="cranberry"] .piece-svg.blue-side,body
 
 /* Beta and admin workspaces should occupy the top of the main content, not inherit the home-screen vertical canvas. */
 main.panel-mode{display:block!important;min-height:0!important;height:auto!important;align-content:start!important;justify-content:start!important;padding-top:1px!important}main.panel-mode>.beta-view:not(.hidden),main.panel-mode>.admin-view:not(.hidden){display:block!important;position:relative!important;top:0!important;align-self:start!important;margin:18px auto 48px!important;padding-top:0!important;transform:none!important;animation:none!important}main.panel-mode>.beta-view:not(.hidden)>.eyebrow,main.panel-mode>.admin-view:not(.hidden)>.eyebrow{margin-top:0!important}
+
+.dialog-card input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:12px;font:14px "DM Sans";margin:4px 0 12px}.dialog-card .text-button{width:100%}
