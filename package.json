@@ -3,16 +3,44 @@
   "version": "1.0.2",
   "private": true,
   "description": "Marks strategy board game",
+  "main": "electron-main.cjs",
   "scripts": {
     "ios:sync": "cap sync ios",
+    "android:sync": "cap sync android",
+    "android:add": "cap add android",
+    "desktop": "electron .",
+    "desktop:dist": "electron-builder --win nsis",
     "icons:generate": "node scripts/generate-ios-icon.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "7.4.3",
     "@capacitor/core": "^7.4.3"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
     "@capacitor/ios": "^7.4.3",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12",
     "sharp": "0.34.5"
+  },
+  "build": {
+    "appId": "com.marks.game",
+    "productName": "Marks",
+    "files": [
+      "index.html",
+      "app.js",
+      "styles.css",
+      "sw.js",
+      "manifest.webmanifest",
+      "assets/**/*",
+      "electron-main.cjs"
+    ],
+    "win": {
+      "target": ["nsis"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }
