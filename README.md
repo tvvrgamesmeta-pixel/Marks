@@ -63,9 +63,9 @@ The IPA is unsigned. To install it on an iPhone or iPad, import it into **[KSign
 | **Strider** | One or two squares horizontally or vertically. It cannot jump over an occupied square. |
 | **Weaver** | Exactly two squares diagonally. |
 | **Spark** | An L-shaped move: two squares along one axis and one along the other. |
-| **Bulwark** | Moves forward one square, or two squares from its starting row if the path is clear. Captures one square diagonally forward. |
+| **Bulwark** | Moves forward one square, or two squares from its starting row if the path is clear. Captures diagonally forward only when the target is an enemy Bulwark. Reaching the far rank promotes it to any piece except the Crown. |
 
-All pieces except the Bulwark can capture any opposing piece when the destination square is reachable by that piece's movement rules. Bulwarks keep their special forward movement and diagonal capture.
+All non-Bulwark pieces can capture any opposing piece when the destination square is reachable by that piece's movement rules. Bulwarks can capture only enemy Bulwarks. When a Bulwark reaches the opponent's back rank, choose Guardian, Strider, Weaver, Spark, or Bulwark as its promotion; the Crown is not a valid choice.
 
 ### Ways to win
 
