@@ -1,4 +1,4 @@
-const APP_VERSION="1.0.3",ACTIVE_GAME_KEY="marks-active-game",DISCONNECT_GRACE_MS=10000;
+const APP_VERSION="1.0.4",ACTIVE_GAME_KEY="marks-active-game",DISCONNECT_GRACE_MS=10000;
 const SUPABASE_URL="https://ryclinqjfjtrxgmdrpxs.supabase.co",SUPABASE_ANON_KEY="sb_publishable_SPNzx-S3-_iwW-YlHSHf2w_yQllr64R";
 const ready=true;
 const sb=ready&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
@@ -135,5 +135,48 @@ function crownAt(board,color){for(let r=0;r<board.length;r++)for(let c=0;c<board
 function marksAudio(kind){if(localStorage.getItem("marks-sound")==="off")return;try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=kind==="capture"?230:kind==="win"?680:440;g.gain.setValueAtTime(.06,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.12);o.start();o.stop(ctx.currentTime+.13);o.onended=()=>ctx.close();}catch{}}
 function initAcademy(){$("puzzle-start")?.addEventListener("click",()=>{S.board=Array.from({length:9},()=>Array(9).fill(null));S.board[4][4]={type:"bulwark",color:"red"};S.board[3][5]={type:"bulwark",color:"blue"};S.boardSize=9;S.mode="puzzle";S.color="red";S.turn="red";S.over=false;S.moves=[];S.selected=null;S.legal=[];S.puzzleActive=true;show("game");$("game-mode-label").textContent="TACTICAL PUZZLE";$("game-title").textContent="Diagonal Bulwark capture";$("opponent-name").textContent="Puzzle position";$("opponent-rank").textContent="Find the capture";status();toast("Capture the blue Bulwark diagonally.");});document.querySelector('[data-view="academy"]')?.addEventListener("click",()=>show("academy"));$("open-academy")?.addEventListener("click",()=>show("academy"));$("academy-play")?.addEventListener("click",()=>{show("play");$("bot-dialog").showModal();});$("sound-toggle")?.addEventListener("change",e=>localStorage.setItem("marks-sound",e.target.checked?"on":"off"));if($("sound-toggle"))$("sound-toggle").checked=localStorage.getItem("marks-sound")!=="off";const history=JSON.parse(localStorage.getItem("marks-reviews")||"[]");if($("review-list")){$("review-list").innerHTML=history.length?history.map((x,i)=>'<button class="review-item" data-review="'+i+'"><strong>'+x.result+' · Level '+x.level+'</strong><small>'+x.moves.length+' moves · '+x.reason+'</small></button>').join(""):'<p class="muted">Finish a bot match to create your first review.</p>';document.querySelectorAll("[data-review]").forEach(b=>b.onclick=()=>{const x=history[Number(b.dataset.review)];$("review-title").textContent=x.result+" · Level "+x.level;$("review-plies").innerHTML=x.moves.map((m,i)=>'<p class="review-ply">'+(i+1)+'. '+m+' <strong>'+(i%4===0?"Masterstroke":i%3===0?"Strong Mark":"Steady Move")+'</strong></p>').join("");$("review-detail").classList.remove("hidden");});}}
 
+
+let marksReleaseGateBlocked=false;
+function compareMarksVersions(a,b){
+ const left=String(a||"0").split(".").map(n=>parseInt(n,10)||0),right=String(b||"0").split(".").map(n=>parseInt(n,10)||0);
+ for(let i=0;i<Math.max(left.length,right.length);i++){const x=left[i]||0,y=right[i]||0;if(x!==y)return x<y?-1:1;}
+ return 0;
+}
+function removeReleaseGateChecking(){document.getElementById("marks-release-check")?.remove();}
+function showMarksUpdateGate(message){
+ if(marksReleaseGateBlocked)return;
+ marksReleaseGateBlocked=true;
+ let overlay=document.getElementById("marks-release-gate");
+ if(!overlay){overlay=document.createElement("div");overlay.id="marks-release-gate";overlay.className="marks-release-gate";overlay.setAttribute("role","alertdialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-labelledby","marks-release-title");document.body.appendChild(overlay);}
+ overlay.innerHTML='<div class="marks-release-card"><p class="eyebrow">UPDATE REQUIRED</p><h2 id="marks-release-title"></h2><button id="marks-release-okay" class="primary">Okay</button></div>';
+ overlay.querySelector("h2").textContent=message||"Please update to the lastest version";
+ overlay.querySelector("#marks-release-okay").addEventListener("click",()=>{
+   try{window.close();}catch{}
+   window.setTimeout(()=>{try{window.location.replace("about:blank");}catch{document.body.replaceChildren();}},120);
+ });
+ overlay.querySelector("#marks-release-okay").focus();
+}
+async function checkMarksReleaseGate(startup=false){
+ if(!sb)return;
+ if(startup){
+  const check=document.createElement("div");check.id="marks-release-check";check.className="marks-release-check";check.textContent="Checking version…";document.body.appendChild(check);
+ }
+ try{
+  const request=sb.rpc("get_marks_release_gate");
+  const result=await Promise.race([request,new Promise(resolve=>setTimeout(()=>resolve({error:new Error("Release check timed out")}),5000))]);
+  if(result.error){if(startup)removeReleaseGateChecking();return;}
+  const config=Array.isArray(result.data)?result.data[0]:result.data;
+  if(config?.enabled&&compareMarksVersions(APP_VERSION,config.minimum_version)<0){
+   removeReleaseGateChecking();
+   showMarksUpdateGate(config.message);
+   return;
+  }
+  if(startup)removeReleaseGateChecking();
+ }catch(error){if(startup)removeReleaseGateChecking();console.warn("Marks release check unavailable:",error);}
+}
+
+checkMarksReleaseGate(true);
+setInterval(()=>checkMarksReleaseGate(false),60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkMarksReleaseGate(false);});
 init();
 initAcademy();
