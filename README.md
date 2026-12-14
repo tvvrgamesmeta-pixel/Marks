@@ -18,8 +18,8 @@ Serve this folder with a static web server, e.g. python3 -m http.server 8080, th
 1. Create a Supabase project.
 2. Run supabase/schema.sql in the SQL Editor.
 3. Put the project URL and anon/public key in the constants at the top of app.js.
-4. Enable Email + Password authentication.
-5. Deploy the site with GitHub Pages.
+5. Enable Email + Password authentication and enable Realtime for `marks_matches` (the original schema adds it to the publication).
+6. Deploy the site with GitHub Pages.
 
 The multiplayer RPC checks match membership and turn order. For public ranked competition, move complete rule validation into trusted server-side code before relying on client-submitted board states.
 
