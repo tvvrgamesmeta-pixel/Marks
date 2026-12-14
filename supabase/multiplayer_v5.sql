@@ -1,7 +1,7 @@
--- Marks multiplayer v5: seven ways to win.
+-- Marks multiplayer v6: six ways to win.
 -- New: Bulwark Break, Corner Control, Bulwark Breakthrough,
 -- Material Supremacy, and Crown's Circle.
--- Existing: Crown Capture and Center Control.
+-- Existing: Crown Capture.
 CREATE OR REPLACE FUNCTION public.submit_marks_move(p_match_id uuid, p_from_row integer, p_from_col integer, p_to_row integer, p_to_col integer)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -11,9 +11,9 @@ AS $function$
 declare
  m public.marks_matches; b jsonb; fp jsonb; tp jsonb; typ text; clr text; enemy text;
  dx integer; dy integer; valid_move boolean:=false; captured text; next_turn text;
- winner uuid:=null; central integer:=0; rr integer; cc integer; step integer;
- middle jsonb; row_json jsonb; board_size integer; center_start integer;
- center_target integer; enemy_guardians integer; enemy_bulwarks integer;
+ winner uuid:=null; rr integer; cc integer; step integer;
+ middle jsonb; row_json jsonb; board_size integer;
+ enemy_guardians integer; enemy_bulwarks integer;
  enemy_pieces integer; corners integer:=0; edge_row integer; breakthrough boolean:=false;
  crown_row integer:=-1; crown_col integer:=-1; circle_count integer:=0;
  adj_rows integer[]; adj_cols integer[]; i integer; win_reason text:=null;
@@ -116,12 +116,6 @@ begin
     end loop;
     if circle_count=3 then win_reason:='Crown''s Circle'; end if;
    end if;
-   center_start:=case when board_size=7 then 2 else 3 end;
-   center_target:=case when board_size=7 then 4 else 5 end;
-   for rr in center_start..center_start+2 loop for cc in center_start..center_start+2 loop
-    if b->rr->cc<>'null'::jsonb and b->rr->cc->>'color'=clr then central:=central+1; end if;
-   end loop; end loop;
-   if win_reason is null and central>=center_target then win_reason:='Center Control'; end if;
   end if;
   if win_reason is not null then winner:=auth.uid(); end if;
  end if;
@@ -137,7 +131,7 @@ begin
  return jsonb_build_object('board',m.state->'board','turn',m.state->>'turn','moves',m.state->'moves',
    'status',m.status,'winner',m.winner_id,'win_reason',m.state->>'win_reason');
 end;
-$function$
+$function$;
 
 revoke all on function public.submit_marks_move(uuid,integer,integer,integer,integer) from public, anon;
 grant execute on function public.submit_marks_move(uuid,integer,integer,integer,integer) to authenticated;
