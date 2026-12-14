@@ -143,13 +143,24 @@ async function online(){
 function listen(){
  startDisconnectChecks();
  if(S.channel)sb.removeChannel(S.channel);
- S.channel=sb.channel("marks-"+S.matchId).on("postgres_changes",{event:"UPDATE",schema:"public",table:"marks_matches",filter:"id=eq."+S.matchId},payload=>applyMatch(payload.new)).subscribe();
- sb.from("marks_matches").select("*").eq("id",S.matchId).single().then(({data,error})=>{if(error){toast(error.message);return;}if(data)applyMatch(data);});
+ if(S.matchPoll)clearInterval(S.matchPoll);
+ const matchId=S.matchId;
+ const poll=async()=>{
+  if(S.mode!=="online"||S.matchId!==matchId)return;
+  const {data,error}=await sb.from("marks_matches").select("*").eq("id",matchId).maybeSingle();
+  if(error){console.warn("Marks match refresh failed:",error.message);return;}
+  if(data)applyMatch(data);
+ };
+ S.channel=sb.channel("marks-"+matchId).on("postgres_changes",{event:"UPDATE",schema:"public",table:"marks_matches",filter:"id=eq."+matchId},payload=>applyMatch(payload.new)).subscribe(status=>{
+  if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Marks realtime unavailable; polling remains active.");
+ });
+ poll();
+ S.matchPoll=setInterval(poll,1800);
 }
 function applyMatch(row){
  if(!row)return;
  if(row.status==="finished"&&row.state?.board?.length){S.boardSize=row.state.board.length;S.board=row.state.board;S.turn=row.state.turn;S.moves=row.state.moves||[];S.over=true;S.winReason=row.state?.win_reason||"Disconnect";S.didWin=row.winner_id===S.user?.id;if(S.didWin&&!S.onlineXpAwarded){S.onlineXpAwarded=true;S.xp+=40;save();toast("Victory! +40 XP");}saveOnlineReview(row);status();return;}
- if(row.status==="waiting"){$("game-title").textContent="Waiting for opponent";$("opponent-name").textContent="Searching for a player…";$("status-title").textContent="Matchmaking";$("status-description").textContent="Keep this screen open. Your match starts when another player joins.";return;}
+ if(row.status==="waiting"){if(row.state?.board?.length){S.boardSize=row.state.board.length;S.board=row.state.board;S.turn=row.state.turn||"red";S.moves=row.state.moves||[];render();}$("game-title").textContent="Waiting for opponent";$("opponent-name").textContent="Searching for a player…";$("status-title").textContent="Matchmaking";$("status-description").textContent="Keep this screen open. Your match starts when another player joins.";return;}
  if(row.state?.board?.length){const remoteMoves=row.state.moves||[];const latestMove=remoteMoves[remoteMoves.length-1];if(latestMove&&latestMove!==S.moves[S.moves.length-1]){const coords=latestMove.match(/([A-I])([1-9]) → ([A-I])([1-9])/);if(coords){S.lastMoveFrom=[9-Number(coords[2]),coords[1].charCodeAt(0)-65];S.lastMove=[9-Number(coords[4]),coords[3].charCodeAt(0)-65];}}S.boardSize=row.state.board.length;S.board=row.state.board;S.turn=row.state.turn;S.moves=remoteMoves;S.over=row.status==="finished";S.winReason=row.state?.win_reason||null;S.didWin=row.winner_id===S.user.id;$("game-title").textContent="Live match";$("opponent-name").textContent="Online opponent";$("opponent-rank").textContent="Marks player";if(S.over){$("status-description").textContent=(row.winner_id===S.user.id?"You won by ":"Match ended by ")+(S.winReason||"a winning condition")+".";if(row.winner_id===S.user.id&&!S.onlineXpAwarded){S.onlineXpAwarded=true;S.xp+=40;save();toast("Victory! +40 XP");}saveOnlineReview(row);}status();}
 }
 function init(){
