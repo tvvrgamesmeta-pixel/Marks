@@ -208,8 +208,8 @@ function applyBetaPieceSkin(){
  const skin=localStorage.getItem("marks-beta-piece-skin")||"classic";
  const variant=localStorage.getItem("marks-xmas-variant")||"evergreen";
  document.body.dataset.pieceSkin=skin;document.body.dataset.xmasVariant=variant;
- const skinSelect=$("beta-piece-skin");if(skinSelect)skinSelect.value=skin;
- const themeSelect=$("beta-xmas-variant");if(themeSelect)themeSelect.value=variant;
+ const skinSelect=$("beta-piece-skin")||$("public-piece-skin");if(skinSelect)skinSelect.value=skin;
+ const themeSelect=$("beta-xmas-variant")||$("public-xmas-variant");if(themeSelect)themeSelect.value=variant;
 }
 function initBetaPanel(){
  const voteRoot=$("beta-vote-list");
