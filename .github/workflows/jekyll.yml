@@ -24,7 +24,7 @@ jobs:
       - name: Prepare static website
         run: |
           mkdir -p _site
-          cp index.html app.js styles.css manifest.webmanifest sw.js _site/
+          cp index.html app.js styles.css manifest.webmanifest sw.js terms.html privacy.html fair-play.html LICENSE _site/
           cp -R assets _site/assets
           touch _site/.nojekyll
 
