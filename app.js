@@ -78,7 +78,7 @@ async function online(){
  $("play-online").disabled=true;$("play-online").textContent="Finding match…";
  const {data,error}=await sb.rpc("find_or_create_marks_match");
  if(error){$("play-online").disabled=false;$("play-online").textContent="Find an opponent";toast(error.message);return;}
- const m=data?.[0];if(!m){toast("Could not create a match.");return;}
+ const m=data?.[0];if(!m){$("play-online").disabled=false;$("play-online").textContent="Find an opponent";toast("Could not create a match. Please try again.");return;}
  S.backgroundAt=null;S.clock=null;S.matchId=m.match_id;S.color=m.player_color;S.mode="online";S.boardSize=9;S.board=Array.from({length:9},()=>Array(9).fill(null));S.turn="red";S.moves=[];S.over=false;S.winReason=null;S.didWin=false;S.onlineXpAwarded=false;
  $("game-mode-label").textContent="ONLINE MATCH";$("game-title").textContent="Finding opponent";$("opponent-name").textContent="Waiting for another player…";$("opponent-rank").textContent="Online";$("play-online").disabled=false;$("play-online").textContent="Find an opponent";show("game");status();listen();
 }
