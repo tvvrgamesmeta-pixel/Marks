@@ -4,7 +4,7 @@ Marks is an original turn-based strategy game for the web and iOS. It uses its o
 
 ## Rules
 - 7 × 7 board.
-- Each side has one Crown, two Striders, two Weavers, and two Sparks.
+- Each side has 10 marks: one Crown, three Striders, three Weavers, and three Sparks.
 - Crown: one square in any direction.
 - Strider: up to two squares horizontally or vertically; cannot jump.
 - Weaver: jumps exactly two squares diagonally.
