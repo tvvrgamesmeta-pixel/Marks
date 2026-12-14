@@ -29,7 +29,7 @@ begin
  select * into m from public.marks_matches where id=p_match_id for update;
  if not found then raise exception 'Match not found'; end if;
  if m.status<>'active' then raise exception 'Match is not active'; end if;
- if auth.uid() not in(m.white_id,m.black_id) then raise exception 'You are not in this match'; end if;
+ if auth.uid() is distinct from m.white_id and auth.uid() is distinct from m.black_id then raise exception 'You are not in this match'; end if;
  if (m.state->>'turn') is distinct from case when auth.uid()=m.white_id then 'light' else 'dark' end then raise exception 'It is not your turn'; end if;
  b:=m.state->'board'; if jsonb_array_length(b)<>7 then raise exception 'Invalid board'; end if;
  fp:=b->p_from_row->p_from_col;tp:=b->p_to_row->p_to_col;
