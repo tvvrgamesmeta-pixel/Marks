@@ -12,3 +12,30 @@
 
 /* Bulwark and compact 9x9 piece layout */
 .piece-key .piece-symbol img{width:27px;height:27px}.rule-card .rule-icon img{width:42px;height:42px}
+
+
+/* iOS touch handling and game feel */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior-x:none}
+body{-webkit-tap-highlight-color:transparent}
+button,a,select{touch-action:manipulation}
+.board,.mini-board{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.cell{transition:filter .16s ease,box-shadow .16s ease,background-color .16s ease}
+.cell:active{filter:brightness(.88)}
+.cell.selected{box-shadow:inset 0 0 0 3px var(--lime),inset 0 0 22px #c4f36b33}
+.cell.legal:after{animation:legal-pulse 1.5s ease-in-out infinite}
+.cell.capture:after{animation:capture-pulse 1.1s ease-in-out infinite}
+.piece-arrive{animation:piece-arrive .28s cubic-bezier(.2,.85,.25,1.2) both}
+.cell.last-move{background-image:linear-gradient(#c4f36b22,#c4f36b22)}
+.board{isolation:isolate}
+.game-main,.side-card,.hero-copy,.hero-board{animation:rise-in .42s ease both}
+.game-sidebar .side-card:nth-child(2){animation-delay:.07s}
+.primary,.secondary,.small-button{transition:transform .16s ease,filter .16s ease,background-color .16s ease,border-color .16s ease}
+.primary:active,.secondary:active,.small-button:active{transform:scale(.97)}
+.toast{transition:opacity .2s ease,transform .2s ease}
+.hidden{display:none!important}
+@keyframes piece-arrive{from{opacity:.25;transform:scale(.55) translateY(-7px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes legal-pulse{0%,100%{transform:scale(.82);opacity:.55}50%{transform:scale(1.08);opacity:.95}}
+@keyframes capture-pulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.02)}}
+@keyframes rise-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:600px){.board-wrap{margin-left:12px;margin-right:4px;padding-left:14px}.board{border-width:3px}.cell.capture:after{inset:2px;border-width:2px}.game-layout{gap:16px}}
