@@ -112,3 +112,29 @@ Marks is distributed under the **MIT License**. Anyone who uses, copies, modifie
 In particular, you must include the original copyright notice and the MIT permission notice in all copies or substantial portions of the Software. Do not remove or omit these notices when redistributing the project or substantial parts of it.
 
 The MIT License also provides the Software **as is**, without warranty. Read the complete terms in the repository's [LICENSE](LICENSE) file before using or redistributing Marks.
+
+
+## Force an update (Supabase only)
+
+Marks checks the Supabase release gate at startup and periodically while open. It is **OFF by default**, so testing builds will not force public players to update unless you deliberately enable it.
+
+After the required version is publicly available, run this in the Supabase SQL Editor:
+
+```sql
+update public.marks_release_gate
+set enabled = true,
+    minimum_version = '1.0.4',
+    message = 'Please update to the lastest version',
+    updated_at = now()
+where singleton = true;
+```
+
+To turn forced updates back off (for private testing or to stop enforcement):
+
+```sql
+update public.marks_release_gate
+set enabled = false, updated_at = now()
+where singleton = true;
+```
+
+The client can only read this setting. Public users cannot change it. Keep enforcement disabled while testing unpublished builds; enable it only after the minimum version is available to everyone.
