@@ -182,27 +182,21 @@ function showMarksUpdateGate(message){
  });
  overlay.querySelector("#marks-release-okay").focus();
 }
-async function checkMarksReleaseGate(startup=false){
+async function checkMarksReleaseGate(){
  if(!sb)return;
- if(startup){
-  const check=document.createElement("div");check.id="marks-release-check";check.className="marks-release-check";check.textContent="Checking version…";document.body.appendChild(check);
- }
  try{
   const request=sb.rpc("get_marks_release_gate");
   const result=await Promise.race([request,new Promise(resolve=>setTimeout(()=>resolve({error:new Error("Release check timed out")}),5000))]);
-  if(result.error){if(startup)removeReleaseGateChecking();return;}
+  if(result.error)return;
   const config=Array.isArray(result.data)?result.data[0]:result.data;
   if(config?.enabled&&compareMarksVersions(APP_VERSION,config.minimum_version)<0){
-   removeReleaseGateChecking();
    showMarksUpdateGate(config.message);
-   return;
   }
-  if(startup)removeReleaseGateChecking();
- }catch(error){if(startup)removeReleaseGateChecking();console.warn("Marks release check unavailable:",error);}
+ }catch(error){console.warn("Marks release check unavailable:",error);}
 }
 
-checkMarksReleaseGate(true);
-setInterval(()=>checkMarksReleaseGate(false),60000);
+checkMarksReleaseGate();
+setInterval(checkMarksReleaseGate,60000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkMarksReleaseGate(false);});
 init();
 initAcademy();
