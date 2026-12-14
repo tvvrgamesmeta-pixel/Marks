@@ -43,6 +43,8 @@ begin
 end;
 $body$;
 
+drop function if exists public.submit_marks_move(uuid,jsonb,boolean);
+
 create or replace function public.submit_marks_move(
  p_match_id uuid,p_from_row integer,p_from_col integer,p_to_row integer,p_to_col integer
 ) returns jsonb language plpgsql security definer set search_path=public as $body$
