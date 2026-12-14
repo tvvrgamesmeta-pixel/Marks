@@ -28,7 +28,8 @@ Open the website in a modern browser. It is designed to work on desktop and mobi
 
 ## Desktop and Android apps
 
-Windows desktop and Android builds are available from their respective build workflows in the repository. Open the repository Actions tab, choose **Build Windows app** or **Build Android APK**, and download the artifact from a successful run. The Windows artifact is an installer; the Android artifact is a debug APK and may require an installation confirmation on the device.
+- **[Download Marks for Windows (EXE)](https://github.com/tvvrgamesmeta-pixel/Marks/releases/download/1.0.2/Marks.Setup.1.0.2.exe)**
+- **[Download Marks for Android (APK)](https://github.com/tvvrgamesmeta-pixel/Marks/releases/download/1.0.2/Marks.apk)**
 
 ## iOS app
 
@@ -40,9 +41,9 @@ The IPA is unsigned. To install it on an iPhone or iPad, import it into **[KSign
 
 ## Rules and privacy
 
-- [Terms of Service](terms.html)
-- [Privacy Policy](privacy.html)
-- [Fair Play Rules](fair-play.html)
+- [Terms of Service](https://tvvrgamesmeta-pixel.github.io/Marks/terms.html)
+- [Privacy Policy](https://tvvrgamesmeta-pixel.github.io/Marks/privacy.html)
+- [Fair Play Rules](https://tvvrgamesmeta-pixel.github.io/Marks/fair-play.html)
 
 ## How Marks works
 
