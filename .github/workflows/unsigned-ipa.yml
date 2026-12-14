@@ -45,7 +45,7 @@ jobs:
         run: |
           rm -rf www
           mkdir -p www
-          cp index.html styles.css app.js manifest.webmanifest sw.js www/
+          cp index.html styles.css app.js manifest.webmanifest sw.js terms.html privacy.html fair-play.html LICENSE www/
           cp -R assets www/assets
 
       - name: Generate iOS project
