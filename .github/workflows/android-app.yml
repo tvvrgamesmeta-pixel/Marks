@@ -36,7 +36,7 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html app.js styles.css sw.js manifest.webmanifest www/
+          cp index.html app.js styles.css sw.js manifest.webmanifest terms.html privacy.html fair-play.html LICENSE www/
           cp -R assets www/assets
       - run: npx cap add android
       - run: npx cap sync android
