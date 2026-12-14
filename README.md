@@ -94,10 +94,6 @@ Marks has six victory conditions:
 - `supabase/` — SQL schema, multiplayer functions, and migrations.
 - `icon.svg` — Repository and README app icon.
 
-## Security
-
-The production database limits browser-client permissions: clients can read authorized profile and match data, update only their own permitted profile fields, and submit match changes through validated server-side RPCs. The browser client does not receive a Supabase service-role key. See `supabase/secure_marks_client_table_permissions.sql` for the permission hardening migration.
-
 ## Supabase configuration
 
 The official hosted version is already configured to connect to its Supabase backend. Players should use the official website or signed iOS app rather than setting up a separate instance.
