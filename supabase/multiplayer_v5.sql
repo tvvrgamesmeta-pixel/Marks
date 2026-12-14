@@ -3,7 +3,8 @@
 -- Breakthrough requires four Bulwarks on the enemy back rank.
 -- Material Supremacy requires three or fewer enemy pieces.
 -- Existing: Crown Capture.
-CREATE OR REPLACE FUNCTION public.submit_marks_move(p_match_id uuid, p_from_row integer, p_from_col integer, p_to_row integer, p_to_col integer)
+DROP FUNCTION IF EXISTS public.submit_marks_move(uuid,integer,integer,integer,integer);
+CREATE OR REPLACE FUNCTION public.submit_marks_move(p_match_id uuid, p_from_row integer, p_from_col integer, p_to_row integer, p_to_col integer, p_promotion text DEFAULT NULL)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -52,10 +53,15 @@ begin
   if dy=0 and p_to_row-p_from_row=step and tp='null'::jsonb then valid_move:=true;
   elsif dy=0 and p_from_row=rr and p_to_row-p_from_row=2*step and tp='null'::jsonb then
    middle:=b->(p_from_row+step)->p_from_col; valid_move:=middle='null'::jsonb;
-  elsif dy=1 and p_to_row-p_from_row=step and tp<>'null'::jsonb and tp->>'color'<>clr then valid_move:=true;
+  elsif dy=1 and p_to_row-p_from_row=step and tp<>'null'::jsonb and tp->>'color'<>clr and tp->>'type'='bulwark' then valid_move:=true;
   end if;
  end if;
  if not valid_move then raise exception 'Illegal move for this mark'; end if;
+ if typ='bulwark' and ((clr='red' and p_to_row=0) or (clr='blue' and p_to_row=board_size-1)) then
+  if p_promotion is null or p_promotion not in ('guardian','strider','weaver','spark','bulwark') then raise exception 'Choose a valid promotion (Crown is not allowed)'; end if;
+  fp:=jsonb_set(fp,'{type}',to_jsonb(p_promotion),false);
+ elsif p_promotion is not null then raise exception 'Promotion is only available when a Bulwark reaches the far rank';
+ end if;
 
  captured:=case when tp='null'::jsonb then null else tp->>'type' end;
  row_json:=b->p_from_row; row_json:=jsonb_set(row_json,array[p_from_col::text],'null'::jsonb,false);
@@ -124,5 +130,5 @@ begin
 end;
 $function$;
 
-revoke all on function public.submit_marks_move(uuid,integer,integer,integer,integer) from public, anon;
-grant execute on function public.submit_marks_move(uuid,integer,integer,integer,integer) to authenticated;
+revoke all on function public.submit_marks_move(uuid,integer,integer,integer,integer,text) from public, anon;
+grant execute on function public.submit_marks_move(uuid,integer,integer,integer,integer,text) to authenticated;
