@@ -3,6 +3,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'app.js'
       - 'index.html'
@@ -32,48 +33,43 @@ jobs:
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - run: npm install
+      - name: Install dependencies
+        run: npm install
       - name: Prepare web assets
         run: |
           mkdir -p www
           cp index.html app.js styles.css sw.js manifest.webmanifest terms.html privacy.html fair-play.html LICENSE www/
           cp -R assets www/assets
-      - run: npx cap add android
-      - run: npx cap sync android
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Sync Capacitor
+        run: npx cap sync android
       - name: Set Android version
         shell: bash
         run: |
-          VERSION="${{ fromJSON('"' + p.version + '"') }}"
-          VERSION_CODE="$(node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); console.log(a*10000+b*100+c)' "$VERSION")"
+          VERSION="1.0.5"
+          VERSION_CODE=10005
           python3 - "$VERSION" "$VERSION_CODE" <<'PY'
-          import pathlib,sys
+          import pathlib,re,sys
           path=pathlib.Path("android/app/build.gradle")
           if not path.exists():
               path=pathlib.Path("android/app/build.gradle.kts")
-          lines=path.read_text().splitlines()
-          found_name=found_code=False
-          for i,line in enumerate(lines):
-              stripped=line.strip()
-              if stripped.startswith("versionCode "):
-                  indent=line[:len(line)-len(line.lstrip())]
-                  lines[i]=indent+"versionCode "+sys.argv[2]
-                  found_code=True
-              elif stripped.startswith("versionName "):
-                  indent=line[:len(line)-len(line.lstrip())]
-                  lines[i]=indent+'versionName "'+sys.argv[1]+'"'
-                  found_name=True
-          if not found_name or not found_code:
-              raise SystemExit("Could not locate Android versionCode/versionName")
-          path.write_text("\\n".join(lines)+"\\n")
-          PY      - name: Build APK
+          text=path.read_text()
+          text,n1=re.subn(r'versionCode\\s+\\d+',f'versionCode {sys.argv[2]}',text,count=1)
+          text,n2=re.subn(r'versionName\\s+["\\'][^"\\']*["\\']',f'versionName "{sys.argv[1]}"',text,count=1)
+          if not n1 or not n2:
+              raise SystemExit("Failed to update Android versionCode/versionName")
+          path.write_text(text)
+          PY
+      - name: Build APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-      - name: Name versioned APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk "Marks-${{ fromJSON('"' + p.version + '"') }}.apk"
+      - name: Name APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Marks-1.0.5.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Marks-${{ fromJSON('"' + p.version + '"') }}-Android
-          path: Marks-${{ fromJSON('"' + p.version + '"') }}.apk
+          name: Marks-1.0.5-Android
+          path: Marks-1.0.5.apk
           if-no-files-found: error
