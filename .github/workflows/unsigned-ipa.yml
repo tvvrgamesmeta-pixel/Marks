@@ -70,7 +70,7 @@ jobs:
           test -f ios/App/Podfile
 
       - name: Read app version
-        run: echo "APP_VERSION=$(node -p 'require(\"./package.json\").version')" >> "$GITHUB_ENV"
+        run: echo "APP_VERSION=$(node -p 'require("./package.json").version')" >> "$GITHUB_ENV"
 
       - name: Build unsigned iOS app
         run: |
