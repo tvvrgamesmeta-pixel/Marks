@@ -47,6 +47,12 @@ jobs:
       - name: Generate iOS project
         run: npx cap add ios
 
+      - name: Sync Capacitor and install CocoaPods
+        run: |
+          npx cap sync ios
+          cd ios/App
+          pod install
+
       - name: Install iOS app icon
         run: |
           mkdir -p ios/App/App/Assets.xcassets/AppIcon.appiconset
@@ -57,12 +63,6 @@ jobs:
             "info": { "author": "xcode", "version": 1 }
           }
           EOF
-
-      - name: Sync Capacitor and install CocoaPods
-        run: |
-          npx cap sync ios
-          cd ios/App
-          pod install
 
       - name: Verify CocoaPods workspace
         run: |
