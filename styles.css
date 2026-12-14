@@ -43,3 +43,6 @@ button,a,select{touch-action:manipulation}
 /* Slide each moved mark from its previous square into its destination. */
 .piece-arrive{animation:piece-slide .34s cubic-bezier(.2,.8,.2,1) both}
 @keyframes piece-slide{from{opacity:.75;transform:translate(var(--move-x,0),var(--move-y,0)) scale(.82)}to{opacity:1;transform:translate(0,0) scale(1)}}
+
+/* Ten-minute bot match clocks */
+.clock-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px}.clock-wrap small{font:9px "DM Mono";letter-spacing:1px;color:var(--muted)}.game-clock{font:600 16px "DM Mono";font-variant-numeric:tabular-nums;padding:6px 8px;border-radius:7px;background:var(--panel2);color:var(--text);border:1px solid var(--line)}.game-clock.clock-active{color:var(--lime);border-color:#71884a;box-shadow:0 0 0 2px #c4f36b16}@media(max-width:420px){.clock-wrap{min-width:48px}.game-clock{font-size:13px;padding:5px 6px}}
