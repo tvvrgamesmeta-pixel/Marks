@@ -40,13 +40,34 @@ jobs:
           cp -R assets www/assets
       - run: npx cap add android
       - run: npx cap sync android
-      - name: Build debug APK
+      - name: Set Android version
+        shell: bash
+        run: |
+          VERSION="${{ fromJSON('"' + p.version + '"') }}"
+          VERSION_CODE="$(node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); console.log(a*10000+b*100+c)' "$VERSION")"
+          python3 - "$VERSION" "$VERSION_CODE" <<'PY'
+          import pathlib,re,sys
+          path=pathlib.Path("android/app/build.gradle")
+          if not path.exists():
+              path=pathlib.Path("android/app/build.gradle.kts")
+          text=path.read_text()
+          version_name=sys.argv[1]
+          version_code=sys.argv[2]
+          text=re.sub(r'versionCode\\s+\\d+',f'versionCode {version_code}',text)
+          text=re.sub(r'versionName\\s+["\\'][^"\\']+["\\']',f'versionName "{version_name}"',text)
+          path.write_text(text)
+          if f'versionName "{version_name}"' not in text:
+              raise SystemExit("Could not set Android versionName")
+          PY
+      - name: Build APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+      - name: Name versioned APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "Marks-${{ fromJSON('"' + p.version + '"') }}.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Marks-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Marks-${{ fromJSON('"' + p.version + '"') }}-Android
+          path: Marks-${{ fromJSON('"' + p.version + '"') }}.apk
           if-no-files-found: error
