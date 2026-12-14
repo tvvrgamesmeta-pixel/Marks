@@ -1,6 +1,7 @@
--- Marks multiplayer v6: six ways to win.
--- New: Bulwark Break, Corner Control, Bulwark Breakthrough,
--- Material Supremacy, and Crown's Circle.
+-- Marks multiplayer v7: six harder ways to win.
+-- Bulwark Break now also requires all Guardians removed.
+-- Breakthrough requires four Bulwarks on the enemy back rank.
+-- Material Supremacy requires three or fewer enemy pieces.
 -- Existing: Crown Capture.
 CREATE OR REPLACE FUNCTION public.submit_marks_move(p_match_id uuid, p_from_row integer, p_from_col integer, p_to_row integer, p_to_col integer)
  RETURNS jsonb
@@ -14,7 +15,7 @@ declare
  winner uuid:=null; rr integer; cc integer; step integer;
  middle jsonb; row_json jsonb; board_size integer;
  enemy_guardians integer; enemy_bulwarks integer;
- enemy_pieces integer; corners integer:=0; edge_row integer; breakthrough boolean:=false;
+ enemy_pieces integer; enemy_guardian_count integer; corners integer:=0; edge_row integer; breakthrough_count integer:=0;
  crown_row integer:=-1; crown_col integer:=-1; circle_count integer:=0;
  adj_rows integer[]; adj_cols integer[]; i integer; win_reason text:=null;
 begin
@@ -86,7 +87,10 @@ begin
   cross join lateral jsonb_array_elements(br.row_value) as sq(cell_value)
   where sq.cell_value->>'color'=enemy;
 
-  if enemy_bulwarks=0 then win_reason:='Bulwark Break';
+  select count(*) into enemy_guardian_count from jsonb_array_elements(b) as br(row_value)
+  cross join lateral jsonb_array_elements(br.row_value) as sq(cell_value)
+  where sq.cell_value->>'color'=enemy and sq.cell_value->>'type'='guardian';
+  if enemy_bulwarks=0 and enemy_guardian_count=0 then win_reason:='Bulwark Break';
   else
    if b->0->0->>'color'=clr then corners:=corners+1; end if;
    if b->0->(board_size-1)->>'color'=clr then corners:=corners+1; end if;
@@ -96,10 +100,10 @@ begin
 
    edge_row:=case when clr='red' then 0 else board_size-1 end;
    for cc in 0..board_size-1 loop
-    if b->edge_row->cc<>'null'::jsonb and b->edge_row->cc->>'color'=clr and b->edge_row->cc->>'type'='bulwark' then breakthrough:=true; end if;
+    if b->edge_row->cc<>'null'::jsonb and b->edge_row->cc->>'color'=clr and b->edge_row->cc->>'type'='bulwark' then breakthrough_count:=breakthrough_count+1; end if;
    end loop;
-   if win_reason is null and breakthrough then win_reason:='Breakthrough'; end if;
-   if win_reason is null and enemy_pieces<=10 then win_reason:='Material Supremacy'; end if;
+   if win_reason is null and breakthrough_count>=4 then win_reason:='Breakthrough'; end if;
+   if win_reason is null and enemy_pieces<=3 then win_reason:='Material Supremacy'; end if;
 
    for rr in 0..board_size-1 loop for cc in 0..board_size-1 loop
     if b->rr->cc<>'null'::jsonb and b->rr->cc->>'color'=enemy and b->rr->cc->>'type'='crown' then
