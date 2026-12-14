@@ -5,9 +5,10 @@
   <p>
     <a href="https://tvvrgamesmeta-pixel.github.io/Marks/">Play Marks</a>
     ·
-    <a href="https://github.com/tvvrgamesmeta-pixel/Marks/releases/download/1.0.2/Marks-unsigned.ipa">Download the iOS IPA</a>
+    <a href="https://github.com/tvvrgamesmeta-pixel/Marks/releases">All releases</a>
   </p>
-  <p>Website · iOS · Online multiplayer · Bot matches</p>
+  <p>Website · iOS · Android · Windows · Online multiplayer · Bot matches</p>
+  <p><strong>Current release: 1.0.4</strong></p>
 </div>
 
 ---
@@ -16,28 +17,40 @@
 
 Marks is an original turn-based strategy game inspired by the tactical depth of chess, but built around its own board, pieces, movement rules, and victory conditions.
 
-Play against bots with different difficulty levels, or challenge another player online. Earn XP, progress through ranks, and work toward the highest rank: **Godmaster**.
+Play against bots with different difficulty levels, or challenge another player online. Earn XP, progress through Levels, and work toward the highest rank: **Godmaster**.
+
+## What's new in 1.0.4
+
+Version 1.0.4 adds training and match-study features, audio feedback, and a remotely controlled release gate.
+
+- **Marks Academy** — access coaching, tactical training, and completed bot-match reviews.
+- **Position coaching** — get guidance about captures, Crown safety, and possible victory plans.
+- **Tactical puzzle** — practice spotting a Bulwark capture.
+- **Bot match reviews** — review completed local bot games with Marks move labels: Masterstroke, Strong Mark, and Steady Move. These labels are lightweight annotations, not a full engine evaluation.
+- **Crown's Escape** — in bot matches, a threatened Crown must move when it has a legal escape. The bot also prioritizes escaping a threatened Crown. This rule is currently enforced for local bot matches, not online multiplayer.
+- **Sound effects** — optional board audio with a setting to turn it on or off.
+- **Bot clocks** — bot matches include a 10-minute clock for each side.
+- **Release gate** — version 1.0.4 can check a Supabase setting for a required minimum version. The gate is controlled by the project owner and is not a substitute for updating older app builds that do not contain the checker.
 
 ## Play Marks
 
-Play the official hosted version here:
+Play the official hosted version:
 
 **https://tvvrgamesmeta-pixel.github.io/Marks/**
 
 Open the website in a modern browser. It is designed to work on desktop and mobile.
 
-## Desktop and Android apps
+## Downloads
 
-- **[Download Marks for Windows (EXE)](https://github.com/tvvrgamesmeta-pixel/Marks/releases/download/1.0.2/Marks.Setup.1.0.2.exe)**
-- **[Download Marks for Android (APK)](https://github.com/tvvrgamesmeta-pixel/Marks/releases/download/1.0.2/Marks.apk)**
+Find available builds and release notes on the **[GitHub Releases page](https://github.com/tvvrgamesmeta-pixel/Marks/releases)**.
 
-## iOS app
+Available app targets include:
 
-Download the official unsigned iOS app:
+- **Windows** — installer (.exe)
+- **Android** — APK
+- **iOS** — unsigned IPA
 
-**[Download Marks 1.0.2 IPA](https://github.com/tvvrgamesmeta-pixel/Marks/releases/download/1.0.2/Marks-unsigned.ipa)**
-
-The IPA is unsigned. To install it on an iPhone or iPad, import it into **[KSign](https://github.com/ESignLab/KSign)** and sign it using a signing certificate and provisioning profile you are authorized to use. Then install the signed app through KSign.
+The iOS IPA is unsigned. Installing it requires signing it with a certificate and provisioning profile you are authorized to use.
 
 ## Rules and privacy
 
@@ -52,7 +65,7 @@ The IPA is unsigned. To install it on an iPhone or iPad, import it into **[KSign
 - A **9 × 9** square board.
 - Two sides: **Red** and **Blue**.
 - Each side starts with 25 pieces.
-- The starting formation includes a Crown, Guardians, Striders, Weavers, Sparks, and Bulwarks.
+- Each side has a Crown, Guardians, Striders, Weavers, Sparks, and Bulwarks.
 
 ### Pieces and movement
 
@@ -82,28 +95,34 @@ Marks has six victory conditions:
 
 - Online matches use **Supabase** for player accounts, match state, and multiplayer moves.
 - Bot matches support multiple difficulty levels.
-- Your progression uses **XP** and **Levels**.
+- Progression uses **XP** and **Levels**.
 - The highest rank is **Godmaster**.
 - Active matches support a short reconnect grace period.
 
 ## Project structure
 
-- `index.html` — Official website entry point.
-- `styles.css` — Interface and board styling.
-- `app.js` — Game rules, bots, UI, and client-side multiplayer.
-- `assets/` — App artwork, piece artwork, and other static assets.
-- `supabase/` — SQL schema, multiplayer functions, and migrations.
-- `icon.svg` — Repository and README app icon.
+- **index.html** — Official website entry point.
+- **styles.css** — Interface and board styling.
+- **app.js** — Game rules, bots, UI, and client-side multiplayer.
+- **assets/** — App artwork, piece artwork, and other static assets.
+- **supabase/** — SQL schema, multiplayer functions, and migrations.
+- **icon.svg** — Repository and README app icon.
 
 ## Supabase configuration
 
-The official hosted version is already configured to connect to its Supabase backend. Players should use the official website or signed iOS app rather than setting up a separate instance.
+The official hosted version is configured to connect to its Supabase backend. Players should use the official website or app builds rather than setting up a separate instance.
 
 Never expose a Supabase service-role key or other secret key in browser code.
 
+### Release gate
+
+The 1.0.4 client checks the Supabase release gate at startup and periodically while open. The current minimum version is **1.0.4**. When enforcement is enabled, clients that include the checker and report a lower version are shown the configured update message.
+
+**Important:** older builds that were released before the checker was added (including 1.0.2) cannot receive this check retroactively. They must be updated manually. The gate setting is controlled by the project owner through the Supabase SQL Editor; public clients can only read it.
+
 ## Version
 
-The current app version is **1.0.2**.
+The current app version is **1.0.4**.
 
 ## License and terms of use
 
@@ -112,29 +131,3 @@ Marks is distributed under the **MIT License**. Anyone who uses, copies, modifie
 In particular, you must include the original copyright notice and the MIT permission notice in all copies or substantial portions of the Software. Do not remove or omit these notices when redistributing the project or substantial parts of it.
 
 The MIT License also provides the Software **as is**, without warranty. Read the complete terms in the repository's [LICENSE](LICENSE) file before using or redistributing Marks.
-
-
-## Force an update (Supabase only)
-
-Marks checks the Supabase release gate at startup and periodically while open. It is **OFF by default**, so testing builds will not force public players to update unless you deliberately enable it.
-
-After the required version is publicly available, run this in the Supabase SQL Editor:
-
-```sql
-update public.marks_release_gate
-set enabled = true,
-    minimum_version = '1.0.4',
-    message = 'Please update to the lastest version',
-    updated_at = now()
-where singleton = true;
-```
-
-To turn forced updates back off (for private testing or to stop enforcement):
-
-```sql
-update public.marks_release_gate
-set enabled = false, updated_at = now()
-where singleton = true;
-```
-
-The client can only read this setting. Public users cannot change it. Keep enforcement disabled while testing unpublished builds; enable it only after the minimum version is available to everyone.
