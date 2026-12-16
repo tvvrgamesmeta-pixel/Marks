@@ -47,8 +47,8 @@ jobs:
       - name: Set Android version
         shell: bash
         run: |
-          VERSION="1.0.8"
-          VERSION_CODE=100080
+          VERSION="1.0.7"
+          VERSION_CODE=100070
           python3 - "$VERSION" "$VERSION_CODE" <<'PY'
           import pathlib,re,sys
           path=pathlib.Path("android/app/build.gradle")
@@ -76,9 +76,9 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
       - name: Name APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Marks-1.0.8.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Marks-1.0.7.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Marks-1.0.8-Android
-          path: Marks-1.0.8.apk
+          name: Marks-1.0.7-Android
+          path: Marks-1.0.7.apk
           if-no-files-found: error
