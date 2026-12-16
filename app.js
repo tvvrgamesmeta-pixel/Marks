@@ -1,4 +1,4 @@
-const APP_VERSION="1.0.5.1",ACTIVE_GAME_KEY="marks-active-game",DISCONNECT_GRACE_MS=10000;
+const APP_VERSION="1.0.6",ACTIVE_GAME_KEY="marks-active-game",DISCONNECT_GRACE_MS=10000;
 const SUPABASE_URL="https://ryclinqjfjtrxgmdrpxs.supabase.co",SUPABASE_ANON_KEY="sb_publishable_SPNzx-S3-_iwW-YlHSHf2w_yQllr64R";
 const ready=true;
 const sb=ready&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{global:{headers:{"x-marks-version":APP_VERSION}}}):null;
