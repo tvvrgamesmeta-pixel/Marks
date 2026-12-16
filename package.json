@@ -43,10 +43,10 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "Marks-1.0.6.${ext}"
+      "artifactName": "Marks-1.0.7.${ext}"
     },
-    "artifactName": "Marks-1.0.6.${ext}"
+    "artifactName": "Marks-1.0.7.${ext}"
   },
   "author": "Marks",
-  "marksVersion": "1.0.6"
+  "marksVersion": "1.0.7"
 }
