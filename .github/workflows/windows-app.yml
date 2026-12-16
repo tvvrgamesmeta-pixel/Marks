@@ -28,12 +28,12 @@ jobs:
       - name: Verify installer
         shell: pwsh
         run: |
-          if (!(Test-Path "dist/Marks-1.0.8.exe")) {
+          if (!(Test-Path "dist/Marks-1.0.7.exe")) {
             Get-ChildItem dist -Recurse
-            throw "Expected dist/Marks-1.0.8.exe was not produced"
+            throw "Expected dist/Marks-1.0.7.exe was not produced"
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: Marks-1.0.8-Windows
-          path: dist/Marks-1.0.8.exe
+          name: Marks-1.0.7-Windows
+          path: dist/Marks-1.0.7.exe
           if-no-files-found: error
